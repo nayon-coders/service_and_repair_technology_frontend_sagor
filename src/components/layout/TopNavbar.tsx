@@ -46,7 +46,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'A';
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between shadow-xs">
+    <header className="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between shadow-xs">
       {/* Left: Mobile Toggle & Breadcrumbs */}
       <div className="flex items-center space-x-3">
         {/* Mobile Hamburger Menu */}

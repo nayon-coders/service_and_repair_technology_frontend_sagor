@@ -24,7 +24,16 @@ const DashboardLayoutContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex text-slate-800 font-sans selection:bg-indigo-500 selection:text-white">
+    <div className="relative min-h-screen bg-slate-50 flex text-slate-800 font-sans selection:bg-indigo-500 selection:text-white">
+      {/* Branded Ambient Reception Background with Soft Light Overlay */}
+      <div 
+        className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none"
+        style={{ backgroundImage: `url('/background.jpg')` }}
+        aria-hidden="true"
+      >
+        <div className="absolute inset-0 bg-slate-100/85 backdrop-blur-[2px]" />
+      </div>
+
       {/* Expandable / Collapsible Sidebar */}
       <Sidebar
         collapsed={collapsed}
@@ -34,7 +43,7 @@ const DashboardLayoutContent: React.FC = () => {
       />
 
       {/* Main Content Column */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
         {/* Top Navbar */}
         <TopNavbar onOpenMobile={() => setMobileOpen(true)} />
 
@@ -44,7 +53,7 @@ const DashboardLayoutContent: React.FC = () => {
         </main>
 
         {/* Footer */}
-        <footer className="px-6 py-4 border-t border-slate-200/80 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 bg-white">
+        <footer className="px-6 py-4 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 bg-white/80 backdrop-blur-md">
           <span>Business Management Web Application &bull; Admin Portal</span>
           <span>Enterprise Management Platform &bull; v1.0.0</span>
         </footer>

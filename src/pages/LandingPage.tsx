@@ -41,7 +41,14 @@ export const LandingPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-6 md:p-12 font-sans selection:bg-indigo-500 selection:text-white">
+    <div 
+      className="relative min-h-screen text-slate-100 flex flex-col justify-between p-6 md:p-12 font-sans selection:bg-indigo-500 selection:text-white bg-slate-950 bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url('/background.jpg')` }}
+    >
+      {/* Dark Frosted Glass Vignette Overlay */}
+      <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-[3px]" aria-hidden="true" />
+
+      <div className="relative z-10 flex flex-col justify-between min-h-[calc(100vh-3rem)] md:min-h-[calc(100vh-6rem)]">
       {/* Top Bar */}
       <header className="max-w-6xl mx-auto w-full flex items-center justify-between pb-8 border-b border-slate-800">
         <div className="flex items-center space-x-3">
@@ -239,6 +246,7 @@ export const LandingPage: React.FC = () => {
         <div>Business Management Web Application Architecture &bull; Phase 1</div>
         <div>Strict Phase Separation Enabled &bull; Ready for Phase 2</div>
       </footer>
+      </div>
     </div>
   );
 };

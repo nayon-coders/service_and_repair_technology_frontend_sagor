@@ -87,28 +87,35 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans selection:bg-indigo-500 selection:text-white">
-      {/* Brand Header */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="inline-flex items-center space-x-3 group mb-2">
-          <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-lg shadow-indigo-600/30 group-hover:scale-105 transition-transform duration-200 p-1">
-            <img src="/logo.png" alt="1 Service & Repair Technology" className="w-full h-full object-contain" />
-          </div>
-          <div className="flex flex-col text-left">
-            <span className="text-lg font-bold tracking-tight text-white leading-tight">1 Service & Repair</span>
-            <span className="text-xs text-indigo-400 font-semibold tracking-wider uppercase">Technology</span>
-          </div>
-        </Link>
-        <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-white">
-          Admin Portal Authentication
-        </h2>
-        <p className="mt-1.5 text-xs text-slate-400">
-          Enter your authorized administrator credentials to access the console
-        </p>
-      </div>
+    <div 
+      className="relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans selection:bg-indigo-500 selection:text-white bg-slate-950 bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url('/background.jpg')` }}
+    >
+      {/* Dark Frosted Glass Vignette Overlay */}
+      <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-[3px]" aria-hidden="true" />
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="bg-slate-900/80 border border-slate-800 py-8 px-6 sm:px-8 shadow-2xl rounded-2xl backdrop-blur-xl">
+      <div className="relative z-10">
+        {/* Brand Header */}
+        <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+          <Link to="/" className="inline-flex items-center space-x-3 group mb-2">
+            <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-lg shadow-indigo-600/30 group-hover:scale-105 transition-transform duration-200 p-1">
+              <img src="/logo.png" alt="1 Service & Repair Technology" className="w-full h-full object-contain" />
+            </div>
+            <div className="flex flex-col text-left">
+              <span className="text-lg font-bold tracking-tight text-white leading-tight">1 Service & Repair</span>
+              <span className="text-xs text-indigo-400 font-semibold tracking-wider uppercase">Technology</span>
+            </div>
+          </Link>
+          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-white">
+            Admin Portal Authentication
+          </h2>
+          <p className="mt-1.5 text-xs text-slate-400">
+            Enter your authorized administrator credentials to access the console
+          </p>
+        </div>
+
+        <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
+          <div className="bg-slate-900/80 border border-slate-800 py-8 px-6 sm:px-8 shadow-2xl rounded-2xl backdrop-blur-xl">
           {/* API Error Alert */}
           {apiError && (
             <div className="mb-6 bg-rose-950/40 border border-rose-800/80 text-rose-300 p-4 rounded-xl flex items-start space-x-3 text-sm">
@@ -241,6 +248,7 @@ export const LoginPage: React.FC = () => {
             &larr; Return to Application Overview
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-white border-r border-slate-200 transition-all duration-300 ease-in-out lg:static ${
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-white/95 backdrop-blur-md border-r border-slate-200/80 shadow-sm transition-all duration-300 ease-in-out lg:static ${
           /* Mobile slide-in positioning */
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${
