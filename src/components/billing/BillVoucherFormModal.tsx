@@ -12,12 +12,14 @@ import {
   VoucherPaymentStatus, 
   VoucherPaymentMethod,
   RequisitionRecord,
-  LabPartRecord 
+  LabPartRecord,
+  ServiceCatalogItem 
 } from '../../types';
 import { fetchNextVoucherNo } from '../../services/voucherService';
 import { fetchRequisitions } from '../../services/requisitionService';
 import { fetchProblemTemplates } from '../../services/templateService';
 import { fetchLabParts } from '../../services/labInventoryService';
+import { fetchServices } from '../../services/serviceCatalogService';
 
 interface BillVoucherFormModalProps {
   isOpen: boolean;
@@ -110,6 +112,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
   const [problemComplaint, setProblemComplaint] = useState('');
   const [problemTemplates, setProblemTemplates] = useState<string[]>([]);
   const [labParts, setLabParts] = useState<LabPartRecord[]>([]);
+  const [services, setServices] = useState<ServiceCatalogItem[]>([]);
   const [receivedDate, setReceivedDate] = useState('');
 
   // Line Items
@@ -253,7 +256,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
     setErrors({});
   }, [isOpen, initialData, defaultCustomerType, initialRequisitionId]);
 
-  // Load problem templates and lab parts when modal opens
+  // Load problem templates, lab parts, and services when modal opens
   useEffect(() => {
     if (isOpen) {
       fetchProblemTemplates()
@@ -262,6 +265,9 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
       fetchLabParts()
         .then((parts) => setLabParts(parts))
         .catch((err) => console.warn('Could not load lab parts:', err));
+      fetchServices()
+        .then((srvs) => setServices(srvs))
+        .catch((err) => console.warn('Could not load services:', err));
     }
   }, [isOpen]);
 
@@ -276,6 +282,25 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
       current.qty = qty;
       current.unitPrice = unitPrice;
       current.amount = qty * unitPrice;
+      if (!current.remarks) {
+        current.remarks = 'Spare Part';
+      }
+      updated[index] = current;
+      return updated;
+    });
+  };
+
+  const handleSelectService = (index: number, service: ServiceCatalogItem) => {
+    setItems((prev) => {
+      const updated = [...prev];
+      const current = { ...updated[index] };
+      current.description = service.name;
+      const qty = Number(current.qty) > 0 ? Number(current.qty) : 1;
+      const unitPrice = Number(service.price) || 0;
+      current.qty = qty;
+      current.unitPrice = unitPrice;
+      current.amount = qty * unitPrice;
+      current.remarks = 'Labour Service';
       updated[index] = current;
       return updated;
     });
@@ -668,9 +693,11 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
                       <PartAutocompleteInput
                         value={item.description}
                         parts={labParts}
-                        placeholder="Search / enter part or work..."
+                        services={services}
+                        placeholder="Search part or service list..."
                         onChange={(text) => handleItemChange(idx, 'description', text)}
                         onSelectPart={(part) => handleSelectLabPart(idx, part)}
+                        onSelectService={(service) => handleSelectService(idx, service)}
                         required
                       />
                     </td>

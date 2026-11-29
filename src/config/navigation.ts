@@ -103,6 +103,12 @@ export const navigationConfig: NavItem[] = [
         href: '/service/lab-out',
         icon: ArrowUpRight,
       },
+      {
+        id: 'service-list',
+        title: 'Service List',
+        href: '/service/services',
+        icon: ClipboardList,
+      },
     ],
   },
   {

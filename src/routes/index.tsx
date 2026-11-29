@@ -18,6 +18,7 @@ import { OthersPage } from '../pages/management/OthersPage';
 // Service Pages
 import { LabInPage } from '../pages/service/LabInPage';
 import { LabOutPage } from '../pages/service/LabOutPage';
+import { ServiceListPage } from '../pages/service/ServiceListPage';
 
 // Customer Corporate Pages
 import { CorporateBillPage } from '../pages/customer/corporate/CorporateBillPage';
@@ -113,6 +114,9 @@ export const AppRoutes: React.FC = () => {
             {/* Service Routes */}
             <Route path="/service/lab-in" element={<LabInPage />} />
             <Route path="/service/lab-out" element={<LabOutPage />} />
+            <Route path="/service/services" element={<ServiceListPage />} />
+            <Route path="/service/service-list" element={<Navigate to="/service/services" replace />} />
+            <Route path="/service" element={<Navigate to="/service/services" replace />} />
             <Route path="/service" element={<Navigate to="/service/lab-in" replace />} />
 
             {/* Customer Corporate Routes */}

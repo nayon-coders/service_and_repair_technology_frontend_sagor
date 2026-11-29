@@ -649,8 +649,25 @@ export interface OfficeRentListResponse {
 }
 
 // ==========================================
-// SERVICE MODULE: LAB IN & LAB OUT TYPES
+// SERVICE MODULE: LAB IN & LAB OUT & SERVICE LIST TYPES
 // ==========================================
+
+export interface ServiceCatalogItem {
+  id: string;
+  name: string;
+  price: number;
+  category?: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateServiceInput {
+  name: string;
+  price: number;
+  category?: string;
+  description?: string;
+}
 
 export interface LabPartRecord {
   id: string;

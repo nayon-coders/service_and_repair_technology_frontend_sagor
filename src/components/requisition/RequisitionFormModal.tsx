@@ -10,11 +10,13 @@ import {
   CustomerType, 
   RequisitionStatus,
   RequisitionItemCategory,
-  LabPartRecord 
+  LabPartRecord,
+  ServiceCatalogItem 
 } from '../../types';
 import { fetchNextEstimateNo } from '../../services/requisitionService';
 import { fetchProblemTemplates } from '../../services/templateService';
 import { fetchLabParts } from '../../services/labInventoryService';
+import { fetchServices } from '../../services/serviceCatalogService';
 
 interface RequisitionFormModalProps {
   isOpen: boolean;
@@ -64,6 +66,7 @@ export const RequisitionFormModal: React.FC<RequisitionFormModalProps> = ({
   const [clientApprovalNote, setClientApprovalNote] = useState('');
   const [problemTemplates, setProblemTemplates] = useState<string[]>([]);
   const [labParts, setLabParts] = useState<LabPartRecord[]>([]);
+  const [services, setServices] = useState<ServiceCatalogItem[]>([]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -78,6 +81,7 @@ export const RequisitionFormModal: React.FC<RequisitionFormModalProps> = ({
 
     fetchProblemTemplates().then(setProblemTemplates).catch(() => {});
     fetchLabParts().then(setLabParts).catch((err) => console.warn('Could not load lab parts:', err));
+    fetchServices().then(setServices).catch((err) => console.warn('Could not load services:', err));
 
     if (initialData) {
       setEstimateNo(initialData.estimateNo);
@@ -160,6 +164,57 @@ export const RequisitionFormModal: React.FC<RequisitionFormModalProps> = ({
       const current = { ...updated[index] };
       current.description = part.name;
       // Default qty 1 if not set or <= 0
+      const qty = Number(current.qty) > 0 ? Number(current.qty) : 1;
+      const unitPrice = Number(part.unitPrice) || 0;
+      current.qty = qty;
+      current.unitPrice = unitPrice;
+      current.totalPrice = qty * unitPrice;
+      updated[index] = current;
+      return updated;
+    });
+  };
+
+  // Handler for selecting service in spare parts table
+  const handleSelectServiceInParts = (index: number, service: ServiceCatalogItem) => {
+    setSpareParts((prev) => {
+      const updated = [...prev];
+      const current = { ...updated[index] };
+      current.description = service.name;
+      const qty = Number(current.qty) > 0 ? Number(current.qty) : 1;
+      const unitPrice = Number(service.price) || 0;
+      current.qty = qty;
+      current.unitPrice = unitPrice;
+      current.totalPrice = qty * unitPrice;
+      current.remarks = 'Labour Service';
+      updated[index] = current;
+      return updated;
+    });
+  };
+
+  // Handlers for selecting service or part in service labour table
+  const handleSelectServiceLabour = (index: number, service: ServiceCatalogItem) => {
+    setServiceItems((prev) => {
+      const updated = [...prev];
+      const current = { ...updated[index] };
+      current.description = service.name;
+      const qty = Number(current.qty) > 0 ? Number(current.qty) : 1;
+      const unitPrice = Number(service.price) || 0;
+      current.qty = qty;
+      current.unitPrice = unitPrice;
+      current.totalPrice = qty * unitPrice;
+      if (!current.remarks) {
+        current.remarks = 'Labour Service';
+      }
+      updated[index] = current;
+      return updated;
+    });
+  };
+
+  const handleSelectPartInService = (index: number, part: LabPartRecord) => {
+    setServiceItems((prev) => {
+      const updated = [...prev];
+      const current = { ...updated[index] };
+      current.description = part.name;
       const qty = Number(current.qty) > 0 ? Number(current.qty) : 1;
       const unitPrice = Number(part.unitPrice) || 0;
       current.qty = qty;
@@ -477,9 +532,11 @@ export const RequisitionFormModal: React.FC<RequisitionFormModalProps> = ({
                       <PartAutocompleteInput
                         value={item.description}
                         parts={labParts}
-                        placeholder="Type to search Lab inventory..."
+                        services={services}
+                        placeholder="Type to search part or service..."
                         onChange={(text) => handleItemChange('SPARE_PARTS', idx, 'description', text)}
                         onSelectPart={(part) => handleSelectLabPart(idx, part)}
+                        onSelectService={(srv) => handleSelectServiceInParts(idx, srv)}
                       />
                     </td>
                     <td className="p-1">
@@ -582,12 +639,14 @@ export const RequisitionFormModal: React.FC<RequisitionFormModalProps> = ({
                   <tr key={`srv-${idx}`} className="hover:bg-slate-50">
                     <td className="p-2 text-center font-bold text-slate-500">{idx + 1}</td>
                     <td className="p-1">
-                      <input
-                        type="text"
-                        className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500"
-                        placeholder="Service / labour description"
+                      <PartAutocompleteInput
                         value={item.description}
-                        onChange={(e) => handleItemChange('SERVICE_LABOUR', idx, 'description', e.target.value)}
+                        services={services}
+                        parts={labParts}
+                        placeholder="Search service or labour..."
+                        onChange={(text) => handleItemChange('SERVICE_LABOUR', idx, 'description', text)}
+                        onSelectService={(srv) => handleSelectServiceLabour(idx, srv)}
+                        onSelectPart={(part) => handleSelectPartInService(idx, part)}
                       />
                     </td>
                     <td className="p-1">
