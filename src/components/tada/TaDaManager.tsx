@@ -10,8 +10,10 @@ import {
   ExternalLink, 
   Eye, 
   Plus, 
+  PlusCircle,
   Receipt,
-  FileCheck2
+  FileCheck2,
+  FileSpreadsheet
 } from 'lucide-react';
 import { 
   DataTable, 
@@ -36,10 +38,12 @@ import {
   updateTaDaBill, 
   deleteTaDaBill, 
   bulkDeleteTaDaBills, 
-  downloadTaDaCsv 
+  downloadTaDaCsv,
+  downloadTaDaExcel,
+  downloadEmployeeTaDaExcel
 } from '../../services/taDaService';
 import { TaDaPrintModal } from './TaDaPrintModal';
-import { TaDaFormModal } from './TaDaFormModal';
+import { TaDaFormModal, TaDaEmployeePrefill } from './TaDaFormModal';
 
 export const TaDaManager: React.FC = () => {
   const [bills, setBills] = useState<TaDaBillRecord[]>([]);
@@ -67,6 +71,8 @@ export const TaDaManager: React.FC = () => {
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState<boolean>(false);
 
   const [activeBill, setActiveBill] = useState<TaDaBillRecord | null>(null);
+  const [prefillEmployee, setPrefillEmployee] = useState<TaDaEmployeePrefill | null>(null);
+  const [allBillsLookup, setAllBillsLookup] = useState<TaDaBillRecord[]>([]);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const loadData = useCallback(async () => {
@@ -89,6 +95,15 @@ export const TaDaManager: React.FC = () => {
       setTotalPendingCount(res.totalPendingCount || 0);
       setTotalApprovedCount(res.totalApprovedCount || 0);
       setTotalPaidCount(res.totalPaidCount || 0);
+
+      // Keep full employee TA/DA lookup up to date for instant same-user detection in form modal
+      if (res.total <= res.items.length && statusFilter === 'ALL' && !searchQuery.trim()) {
+        setAllBillsLookup(res.items);
+      } else {
+        fetchTaDaBills({ page: 1, limit: 100 })
+          .then((allRes) => setAllBillsLookup(allRes.items))
+          .catch(() => setAllBillsLookup(res.items));
+      }
     } catch (err: unknown) {
       const e = err as Error;
       setApiError(e.message || 'Failed to load TA/DA bills');
@@ -112,6 +127,7 @@ export const TaDaManager: React.FC = () => {
       }
       setIsFormModalOpen(false);
       setActiveBill(null);
+      setPrefillEmployee(null);
       await loadData();
     } catch (err: unknown) {
       const e = err as Error;
@@ -165,6 +181,29 @@ export const TaDaManager: React.FC = () => {
     } catch (err: unknown) {
       const e = err as Error;
       alert(`Export failed: ${e.message}`);
+    }
+  };
+
+  // Handle All-Employees Consolidated Excel Export (.xlsx)
+  const handleExportExcel = async () => {
+    try {
+      await downloadTaDaExcel({
+        status: statusFilter,
+        search: searchQuery.trim() || undefined,
+      });
+    } catch (err: unknown) {
+      const e = err as Error;
+      alert(`Excel export failed: ${e.message}`);
+    }
+  };
+
+  // Handle Single Employee Excel Sheet Export (.xlsx)
+  const handleExportEmployeeExcel = async (record: TaDaBillRecord) => {
+    try {
+      await downloadEmployeeTaDaExcel(record.id, record.employeeName);
+    } catch (err: unknown) {
+      const e = err as Error;
+      alert(`Employee Excel export failed: ${e.message}`);
     }
   };
 
@@ -260,11 +299,30 @@ export const TaDaManager: React.FC = () => {
     },
     {
       id: 'items',
-      header: 'Items',
+      header: 'TA/DA List & Excel',
       render: (_val, r) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">
-          {(r.items || []).length} trips/rows
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveBill(r);
+              setIsPrintModalOpen(true);
+            }}
+            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
+            title="Click to view all TA/DA entries for this employee"
+          >
+            {(r.items || []).length} {(r.items || []).length === 1 ? 'entry' : 'entries'}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportEmployeeExcel(r)}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
+            title={`Download ${r.employeeName}'s consolidated TA/DA Excel sheet (.xlsx)`}
+          >
+            <FileSpreadsheet className="w-3 h-3" />
+            Excel
+          </button>
+        </div>
       ),
     },
     {
@@ -293,6 +351,27 @@ export const TaDaManager: React.FC = () => {
   // Row Actions
   const actions: RowAction<TaDaBillRecord>[] = [
     {
+      label: 'Add More TA/DA',
+      icon: PlusCircle,
+      onClick: (r) => {
+        setActiveBill(null);
+        setPrefillEmployee({
+          employeeName: r.employeeName,
+          designation: r.designation,
+          employeeId: r.employeeId,
+          department: r.department,
+        });
+        setIsFormModalOpen(true);
+      },
+    },
+    {
+      label: 'Download Excel (.xlsx)',
+      icon: FileSpreadsheet,
+      onClick: (r) => {
+        handleExportEmployeeExcel(r);
+      },
+    },
+    {
       label: 'Preview Voucher',
       icon: Eye,
       onClick: (r) => {
@@ -311,6 +390,7 @@ export const TaDaManager: React.FC = () => {
       label: 'Edit Claim',
       icon: Edit,
       onClick: (r) => {
+        setPrefillEmployee(null);
         setActiveBill(r);
         setIsFormModalOpen(true);
       },
@@ -340,17 +420,25 @@ export const TaDaManager: React.FC = () => {
             </span>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Travel Allowance &amp; Daily Allowance claim vouchers with 30-row official layout, watermark, and PDF generation.
+            Per-employee consolidated Travel &amp; Daily Allowance claims — multiple TA/DA entries for the same user automatically group into one row &amp; one Excel sheet.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <Button
             variant="outline"
+            leftIcon={FileSpreadsheet}
+            onClick={handleExportExcel}
+          >
+            Export Excel (.xlsx)
+          </Button>
+
+          <Button
+            variant="ghost"
             leftIcon={Download}
             onClick={handleExportCsv}
           >
-            Export CSV
+            CSV
           </Button>
 
           <Button
@@ -358,6 +446,7 @@ export const TaDaManager: React.FC = () => {
             leftIcon={Plus}
             onClick={() => {
               setActiveBill(null);
+              setPrefillEmployee(null);
               setIsFormModalOpen(true);
             }}
           >
@@ -530,9 +619,12 @@ export const TaDaManager: React.FC = () => {
         onClose={() => {
           setIsFormModalOpen(false);
           setActiveBill(null);
+          setPrefillEmployee(null);
         }}
         onSubmit={handleFormSubmit}
         initialData={activeBill}
+        existingBills={allBillsLookup}
+        prefillEmployee={prefillEmployee}
         isSubmitting={isSubmitting}
       />
 

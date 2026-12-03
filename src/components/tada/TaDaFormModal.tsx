@@ -1,28 +1,44 @@
-import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, Compass, DollarSign } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Plus, Trash2, Compass, DollarSign, Users, Info } from 'lucide-react';
 import { Modal, Input, Select, Textarea, DatePicker, Button } from '../common';
 import { 
   TaDaBillRecord, 
   CreateTaDaBillInput, 
   UpdateTaDaBillInput, 
   TaDaStatus,
-  CreateTaDaItemInput
+  CreateTaDaItemInput,
+  EmployeeRecord
 } from '../../types';
 import { fetchNextTaDaBillNo } from '../../services/taDaService';
+import { fetchEmployees } from '../../services/employeeService';
+
+export interface TaDaEmployeePrefill {
+  employeeName: string;
+  designation?: string | null;
+  employeeId?: string | null;
+  department?: string | null;
+}
 
 interface TaDaFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: CreateTaDaBillInput | UpdateTaDaBillInput) => Promise<void>;
   initialData?: TaDaBillRecord | null;
+  existingBills?: TaDaBillRecord[];
+  prefillEmployee?: TaDaEmployeePrefill | null;
   isSubmitting?: boolean;
 }
+
+const normalizeKey = (val?: string | null) =>
+  (val || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
   initialData,
+  existingBills = [],
+  prefillEmployee = null,
   isSubmitting = false,
 }) => {
   const [billNo, setBillNo] = useState('');
@@ -39,6 +55,9 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
   const [approvedBy, setApprovedBy] = useState('Engr. Sagor Badsha (Chief Engineer)');
   const [remarks, setRemarks] = useState('');
 
+  // Registered employees for quick-fill dropdown
+  const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
+
   // Items
   const [items, setItems] = useState<CreateTaDaItemInput[]>([
     {
@@ -54,6 +73,74 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
   ]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Load registered employees when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    fetchEmployees({ limit: 200 })
+      .then((res) => setEmployees(res.items || []))
+      .catch(() => {
+        // Non-blocking fallback
+      });
+  }, [isOpen]);
+
+  // Combine employees from Employee Management and existing TA/DA bills for quick-select
+  const employeeOptions = useMemo(() => {
+    const map = new Map<string, TaDaEmployeePrefill & { hasExistingTaDa: boolean }>();
+
+    for (const b of existingBills) {
+      const key = normalizeKey(b.employeeId) || normalizeKey(b.employeeName);
+      if (!key) continue;
+      map.set(key, {
+        employeeName: b.employeeName,
+        designation: b.designation || '',
+        employeeId: b.employeeId || '',
+        department: b.department || 'Service & Maintenance',
+        hasExistingTaDa: true,
+      });
+    }
+
+    for (const emp of employees) {
+      const idKey = normalizeKey(emp.employeeId);
+      const nameKey = normalizeKey(emp.name);
+      const existing = (idKey && map.get(idKey)) || (nameKey && map.get(nameKey));
+      if (!existing) {
+        const key = idKey || nameKey;
+        if (key) {
+          map.set(key, {
+            employeeName: emp.name,
+            designation: emp.designation || '',
+            employeeId: emp.employeeId || '',
+            department: emp.department || 'Service & Maintenance',
+            hasExistingTaDa: false,
+          });
+        }
+      }
+    }
+
+    return Array.from(map.entries()).map(([key, info]) => ({
+      key,
+      ...info,
+    }));
+  }, [employees, existingBills]);
+
+  // Detect if we are adding a new TA/DA for a user who ALREADY has a TA/DA record
+  const matchedExistingBill = useMemo(() => {
+    if (initialData) return null;
+    const normId = normalizeKey(employeeId);
+    const normName = normalizeKey(employeeName);
+    if (!normId && !normName) return null;
+
+    if (normId) {
+      const byId = existingBills.find((b) => normalizeKey(b.employeeId) === normId);
+      if (byId) return byId;
+    }
+    if (normName) {
+      const byName = existingBills.find((b) => normalizeKey(b.employeeName) === normName);
+      if (byName) return byName;
+    }
+    return null;
+  }, [initialData, employeeId, employeeName, existingBills]);
 
   useEffect(() => {
     if (initialData) {
@@ -96,12 +183,12 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
         ]);
       }
     } else {
-      // Create new
+      // Create new (or add more to a prefilled employee)
       setSubmissionDate(new Date().toISOString().split('T')[0]);
-      setEmployeeName('');
-      setDesignation('');
-      setEmployeeId('');
-      setDepartment('Service & Maintenance');
+      setEmployeeName(prefillEmployee?.employeeName || '');
+      setDesignation(prefillEmployee?.designation || '');
+      setEmployeeId(prefillEmployee?.employeeId || '');
+      setDepartment(prefillEmployee?.department || 'Service & Maintenance');
       setStatus('PENDING');
       setReceivedBy('1 Service & Repair Technology');
       setCheckedBy('Md. Al-Amin (Accounts)');
@@ -128,7 +215,17 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
         });
     }
     setErrors({});
-  }, [initialData, isOpen]);
+  }, [initialData, prefillEmployee, isOpen]);
+
+  const handleQuickSelectEmployee = (selectedKey: string) => {
+    if (!selectedKey) return;
+    const found = employeeOptions.find((opt) => opt.key === selectedKey);
+    if (!found) return;
+    setEmployeeName(found.employeeName);
+    setDesignation(found.designation || '');
+    setEmployeeId(found.employeeId || '');
+    setDepartment(found.department || 'Service & Maintenance');
+  };
 
   const handleItemChange = (index: number, field: keyof CreateTaDaItemInput, value: string | number) => {
     setItems((prev) => {
@@ -177,7 +274,8 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
       newErrors.employeeName = 'Employee name is required';
     }
 
-    if (!billNo.trim()) {
+    const effectiveBillNo = matchedExistingBill ? matchedExistingBill.billNo : billNo;
+    if (!effectiveBillNo.trim()) {
       newErrors.billNo = 'Bill number is required';
     }
 
@@ -192,7 +290,7 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
     }
 
     const payload: CreateTaDaBillInput = {
-      billNo,
+      billNo: effectiveBillNo,
       submissionDate,
       employeeName: employeeName.trim(),
       designation: designation.trim() || undefined,
@@ -222,24 +320,69 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={initialData ? `Edit TA/DA Claim: ${initialData.billNo}` : 'Submit New TA/DA Claim Bill'}
+      title={
+        initialData
+          ? `Edit TA/DA Claim: ${initialData.billNo} (${initialData.employeeName})`
+          : matchedExistingBill
+          ? `Add TA/DA Entries to ${matchedExistingBill.employeeName} (${matchedExistingBill.billNo})`
+          : 'Submit New TA/DA Claim Bill'
+      }
       size="xl"
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Section 1: Bill Header & Employee Info */}
         <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#002060] mb-3 flex items-center gap-1.5">
-            <Compass className="w-4 h-4 text-[#002060]" />
-            Employee &amp; Bill Submission Info
-          </h4>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#002060] flex items-center gap-1.5">
+              <Compass className="w-4 h-4 text-[#002060]" />
+              Employee &amp; Bill Submission Info
+            </h4>
+
+            {/* Quick Select Existing Employee */}
+            {!initialData && employeeOptions.length > 0 && (
+              <div className="flex items-center gap-2">
+                <Users className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <select
+                  className="text-xs px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 max-w-[260px]"
+                  value=""
+                  onChange={(e) => handleQuickSelectEmployee(e.target.value)}
+                >
+                  <option value="">Quick Select Employee...</option>
+                  {employeeOptions.map((opt) => (
+                    <option key={opt.key} value={opt.key}>
+                      {opt.employeeName}
+                      {opt.employeeId ? ` (${opt.employeeId})` : ''}
+                      {opt.hasExistingTaDa ? ' ★ Has TA/DA' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Info Banner when appending to same employee's consolidated TA/DA */}
+          {matchedExistingBill && (
+            <div className="mb-3 p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold">
+                  Existing TA/DA Sheet Found — {matchedExistingBill.billNo} ({(matchedExistingBill.items || []).length} entries, ৳ {Number(matchedExistingBill.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })})
+                </div>
+                <p className="text-[11px] text-blue-800 mt-0.5">
+                  একই ইউজারের জন্য নতুন TA/DA এন্ট্রিগুলো স্বয়ংক্রিয়ভাবে তাঁর একই তালিকায় যুক্ত হবে এবং একটি Excel শিটে লিস্ট আকারে সংরক্ষিত থাকবে।
+                </p>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input
-              label="Bill No."
-              value={billNo}
+              label={matchedExistingBill ? 'Voucher No. (Auto-Linked)' : 'Bill No.'}
+              value={matchedExistingBill ? matchedExistingBill.billNo : billNo}
               onChange={(e) => setBillNo(e.target.value)}
               placeholder="e.g. TADA-2026-0001"
               required
+              disabled={Boolean(matchedExistingBill)}
               error={errors.billNo}
             />
 
@@ -263,7 +406,7 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-3">
             <Input
               label="Name of Employee"
               value={employeeName}
@@ -285,6 +428,13 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
               value={employeeId}
               onChange={(e) => setEmployeeId(e.target.value)}
               placeholder="e.g. EMP-102"
+            />
+
+            <Input
+              label="Department"
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              placeholder="e.g. Service & Maintenance"
             />
           </div>
         </div>
@@ -317,7 +467,7 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
             {items.map((item, idx) => (
               <div key={idx} className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2 bg-white p-2.5 rounded border border-slate-200">
                 <div className="w-6 pt-2 text-center text-xs font-bold text-slate-500">
-                  {idx + 1}
+                  {matchedExistingBill ? (matchedExistingBill.items || []).length + idx + 1 : idx + 1}
                 </div>
                 
                 <div className="w-36">
@@ -384,13 +534,20 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
           </div>
 
           {/* Grand Total Summary Box */}
-          <div className="mt-3 flex items-center justify-between bg-slate-100 p-3 rounded-lg border border-slate-300">
+          <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100 p-3 rounded-lg border border-slate-300">
             <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
-              Total Claim Amount:
+              {matchedExistingBill ? 'New Entries Amount:' : 'Total Claim Amount:'}
             </span>
-            <div className="flex items-center gap-1.5 font-mono text-base font-black text-[#002060]">
-              <DollarSign className="w-4 h-4 text-emerald-600" />
-              <span>৳ {grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-1.5 font-mono text-base font-black text-[#002060]">
+                <DollarSign className="w-4 h-4 text-emerald-600" />
+                <span>৳ {grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              </div>
+              {matchedExistingBill && (
+                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md font-mono">
+                  Combined Total: ৳ {(Number(matchedExistingBill.totalAmount || 0) + grandTotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -439,11 +596,14 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
             Cancel
           </Button>
           <Button type="submit" variant="primary" isLoading={isSubmitting}>
-            {initialData ? 'Update Claim' : 'Save & Submit Claim'}
+            {initialData
+              ? 'Update Claim'
+              : matchedExistingBill
+              ? 'Add to Existing TA/DA Sheet'
+              : 'Save & Submit Claim'}
           </Button>
         </div>
       </form>
     </Modal>
   );
 };
-

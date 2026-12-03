@@ -1,8 +1,9 @@
 import React from 'react';
-import { Printer, X, ExternalLink } from 'lucide-react';
+import { Printer, X, ExternalLink, FileSpreadsheet } from 'lucide-react';
 import { Button } from '../common';
 import { TaDaBillRecord } from '../../types';
 import { TaDaDocument } from './TaDaDocument';
+import { downloadEmployeeTaDaExcel } from '../../services/taDaService';
 
 interface TaDaPrintModalProps {
   isOpen: boolean;
@@ -25,6 +26,15 @@ export const TaDaPrintModal: React.FC<TaDaPrintModalProps> = ({
     window.open(`/management/ta-da/${bill.id}/print`, '_blank');
   };
 
+  const handleDownloadExcel = async () => {
+    try {
+      await downloadEmployeeTaDaExcel(bill.id, bill.employeeName);
+    } catch (err: unknown) {
+      const e = err as Error;
+      alert(`Excel download failed: ${e.message}`);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:overflow-visible">
       <div className="relative w-full max-w-4xl bg-white rounded-xl shadow-2xl overflow-hidden print:shadow-none print:w-full print:max-w-none print:rounded-none">
@@ -44,6 +54,14 @@ export const TaDaPrintModal: React.FC<TaDaPrintModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={FileSpreadsheet}
+              onClick={handleDownloadExcel}
+            >
+              Excel (.xlsx)
+            </Button>
             <Button
               variant="outline"
               size="sm"
