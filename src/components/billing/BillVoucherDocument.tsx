@@ -155,18 +155,24 @@ export const BillVoucherDocument: React.FC<BillVoucherDocumentProps> = ({ vouche
               <div className="col-span-2 px-2 py-1.5 font-bold border-r border-slate-400 bg-slate-50/80">
                 Bill Type:
               </div>
-              <div className="col-span-4 px-2 py-1.5 flex items-center gap-4">
-                <label className="flex items-center gap-1.5 cursor-default">
+              <div className="col-span-4 px-2 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <label className="flex items-center gap-1 cursor-default">
                   <span className="w-3.5 h-3.5 border border-slate-700 rounded-[2px] inline-flex items-center justify-center text-[10px] font-bold text-slate-900">
                     {voucher.billType === 'REPAIR' || voucher.billType === 'BOTH' ? '✓' : ''}
                   </span>
                   <span>Repair</span>
                 </label>
-                <label className="flex items-center gap-1.5 cursor-default">
+                <label className="flex items-center gap-1 cursor-default">
                   <span className="w-3.5 h-3.5 border border-slate-700 rounded-[2px] inline-flex items-center justify-center text-[10px] font-bold text-slate-900">
                     {voucher.billType === 'SERVICE' || voucher.billType === 'BOTH' ? '✓' : ''}
                   </span>
                   <span>Service</span>
+                </label>
+                <label className="flex items-center gap-1 cursor-default">
+                  <span className="w-3.5 h-3.5 border border-slate-700 rounded-[2px] inline-flex items-center justify-center text-[10px] font-bold text-slate-900">
+                    {voucher.billType === 'CONVEYANCE' ? '✓' : ''}
+                  </span>
+                  <span>Conveyance</span>
                 </label>
               </div>
             </div>

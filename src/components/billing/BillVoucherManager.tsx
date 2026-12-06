@@ -163,6 +163,8 @@ export const BillVoucherManager: React.FC<BillVoucherManagerProps> = ({
         return <StatusBadge label="Service" variant="primary" />;
       case 'BOTH':
         return <StatusBadge label="Both" variant="success" />;
+      case 'CONVEYANCE':
+        return <StatusBadge label="Conveyance" variant="warning" />;
       default:
         return <StatusBadge label={bType} variant="neutral" />;
     }
@@ -486,6 +488,7 @@ export const BillVoucherManager: React.FC<BillVoucherManagerProps> = ({
               { value: 'ALL', label: 'All Bill Types' },
               { value: 'REPAIR', label: 'Repair' },
               { value: 'SERVICE', label: 'Service' },
+              { value: 'CONVEYANCE', label: 'Conveyance' },
               { value: 'BOTH', label: 'Both' },
             ]}
           />

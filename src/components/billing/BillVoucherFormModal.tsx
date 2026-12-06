@@ -551,6 +551,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
               options={[
                 { value: 'REPAIR', label: 'Repair' },
                 { value: 'SERVICE', label: 'Service' },
+                { value: 'CONVEYANCE', label: 'Conveyance' },
                 { value: 'BOTH', label: 'Both (Repair & Service)' },
               ]}
               required
