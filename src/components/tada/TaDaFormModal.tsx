@@ -50,9 +50,9 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
   const [status, setStatus] = useState<TaDaStatus>('PENDING');
 
   // Signatures
-  const [receivedBy, setReceivedBy] = useState('1 Service & Repair Technology');
-  const [checkedBy, setCheckedBy] = useState('Md. Al-Amin (Accounts)');
-  const [approvedBy, setApprovedBy] = useState('Engr. Sagor Badsha (Chief Engineer)');
+  const [receivedBy, setReceivedBy] = useState('');
+  const [checkedBy, setCheckedBy] = useState('Account');
+  const [approvedBy, setApprovedBy] = useState('Management');
   const [remarks, setRemarks] = useState('');
 
   // Registered employees for quick-fill dropdown
@@ -151,9 +151,9 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
       setEmployeeId(initialData.employeeId || '');
       setDepartment(initialData.department || 'Service & Maintenance');
       setStatus(initialData.status || 'PENDING');
-      setReceivedBy(initialData.receivedBy || '1 Service & Repair Technology');
-      setCheckedBy(initialData.checkedBy || 'Md. Al-Amin (Accounts)');
-      setApprovedBy(initialData.approvedBy || 'Engr. Sagor Badsha (Chief Engineer)');
+      setReceivedBy(initialData.receivedBy || initialData.employeeName || '');
+      setCheckedBy(initialData.checkedBy || 'Account');
+      setApprovedBy(initialData.approvedBy || 'Management');
       setRemarks(initialData.remarks || '');
       if (initialData.items && initialData.items.length > 0) {
         setItems(
@@ -190,9 +190,9 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
       setEmployeeId(prefillEmployee?.employeeId || '');
       setDepartment(prefillEmployee?.department || 'Service & Maintenance');
       setStatus('PENDING');
-      setReceivedBy('1 Service & Repair Technology');
-      setCheckedBy('Md. Al-Amin (Accounts)');
-      setApprovedBy('Engr. Sagor Badsha (Chief Engineer)');
+      setReceivedBy(prefillEmployee?.employeeName || '');
+      setCheckedBy('Account');
+      setApprovedBy('Management');
       setRemarks('');
       setItems([
         {
@@ -225,7 +225,40 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
     setDesignation(found.designation || '');
     setEmployeeId(found.employeeId || '');
     setDepartment(found.department || 'Service & Maintenance');
+    setReceivedBy(found.employeeName);
   };
+
+  // Build Received By dropdown options from registered employees + current value if custom
+  const receivedByOptions = useMemo(() => {
+    const names = new Set<string>();
+    const opts: { value: string; label: string }[] = [
+      { value: '', label: 'Select Employee...' },
+    ];
+
+    for (const opt of employeeOptions) {
+      if (opt.employeeName && !names.has(opt.employeeName)) {
+        names.add(opt.employeeName);
+        opts.push({
+          value: opt.employeeName,
+          label: opt.employeeId
+            ? `${opt.employeeName} (${opt.employeeId})`
+            : opt.employeeName,
+        });
+      }
+    }
+
+    if (employeeName.trim() && !names.has(employeeName.trim())) {
+      names.add(employeeName.trim());
+      opts.push({ value: employeeName.trim(), label: employeeName.trim() });
+    }
+
+    if (receivedBy.trim() && !names.has(receivedBy.trim())) {
+      names.add(receivedBy.trim());
+      opts.push({ value: receivedBy.trim(), label: receivedBy.trim() });
+    }
+
+    return opts;
+  }, [employeeOptions, employeeName, receivedBy]);
 
   const handleItemChange = (index: number, field: keyof CreateTaDaItemInput, value: string | number) => {
     setItems((prev) => {
@@ -559,23 +592,23 @@ export const TaDaFormModal: React.FC<TaDaFormModalProps> = ({
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Input
+            <Select
               label="Received By"
               value={receivedBy}
               onChange={(e) => setReceivedBy(e.target.value)}
-              placeholder="e.g. 1 Service & Repair Technology"
+              options={receivedByOptions}
             />
             <Input
               label="Checked By"
               value={checkedBy}
               onChange={(e) => setCheckedBy(e.target.value)}
-              placeholder="e.g. Md. Al-Amin (Accounts)"
+              placeholder="Account"
             />
             <Input
               label="Approved By"
               value={approvedBy}
               onChange={(e) => setApprovedBy(e.target.value)}
-              placeholder="e.g. Engr. Sagor Badsha"
+              placeholder="Management"
             />
           </div>
 

@@ -172,21 +172,21 @@ export const TaDaDocument: React.FC<TaDaDocumentProps> = ({ bill }) => {
               <div className="border-t border-dashed border-slate-700 pt-1 text-slate-800 font-bold text-[11px]">
                 Received By:
               </div>
-              <p className="text-[10px] text-slate-600 font-medium mt-0.5">{bill.receivedBy || '1 Service & Repair Technology'}</p>
+              <p className="text-[10px] text-slate-600 font-medium mt-0.5">{bill.receivedBy || bill.employeeName || '—'}</p>
             </div>
 
             <div>
               <div className="border-t border-dashed border-slate-700 pt-1 text-slate-800 font-bold text-[11px]">
                 Checked By:
               </div>
-              <p className="text-[10px] text-slate-600 font-medium mt-0.5">{bill.checkedBy || 'Accounts Department'}</p>
+              <p className="text-[10px] text-slate-600 font-medium mt-0.5">{bill.checkedBy || 'Account'}</p>
             </div>
 
             <div>
               <div className="border-t border-dashed border-slate-700 pt-1 text-slate-800 font-bold text-[11px]">
                 Approved By:
               </div>
-              <p className="text-[10px] text-slate-600 font-medium mt-0.5">{bill.approvedBy || 'Managing Authority'}</p>
+              <p className="text-[10px] text-slate-600 font-medium mt-0.5">{bill.approvedBy || 'Management'}</p>
             </div>
           </div>
 

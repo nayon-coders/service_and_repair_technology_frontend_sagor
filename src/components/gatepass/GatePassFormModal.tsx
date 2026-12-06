@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ShieldCheck, Truck, RotateCcw, ArrowDownLeft } from 'lucide-react';
 import { Modal, Input, Select, Textarea, DatePicker, Button } from '../common';
 import { 
@@ -8,9 +8,11 @@ import {
   CustomerType, 
   GatePassStatus,
   GatePassType,
-  ChallanKind
+  ChallanKind,
+  EmployeeRecord
 } from '../../types';
 import { fetchNextGatePassNo } from '../../services/gatePassService';
+import { fetchEmployees } from '../../services/employeeService';
 
 interface GatePassFormModalProps {
   isOpen: boolean;
@@ -78,11 +80,45 @@ export const GatePassFormModal: React.FC<GatePassFormModalProps> = ({
 
   // Signatures & Status
   const [status, setStatus] = useState<GatePassStatus>('PENDING');
-  const [preparedBy, setPreparedBy] = useState('1 Service & Repair Technology.');
-  const [authorizedBy, setAuthorizedBy] = useState('Engr. Sagor Badsha (Chief Engineer)');
+  const [preparedBy, setPreparedBy] = useState('');
+  const [authorizedBy, setAuthorizedBy] = useState('Management');
   const [receivedBy, setReceivedBy] = useState('');
+  const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetchEmployees({ limit: 200 })
+      .then((res) => setEmployees(res.items || []))
+      .catch(() => {
+        // Non-blocking fallback
+      });
+  }, [isOpen]);
+
+  const preparedByOptions = useMemo(() => {
+    const names = new Set<string>();
+    const opts: { value: string; label: string }[] = [
+      { value: '', label: 'Select Employee...' },
+    ];
+
+    for (const emp of employees) {
+      if (emp.name && !names.has(emp.name)) {
+        names.add(emp.name);
+        opts.push({
+          value: emp.name,
+          label: emp.employeeId ? `${emp.name} (${emp.employeeId})` : emp.name,
+        });
+      }
+    }
+
+    if (preparedBy.trim() && !names.has(preparedBy.trim())) {
+      names.add(preparedBy.trim());
+      opts.push({ value: preparedBy.trim(), label: preparedBy.trim() });
+    }
+
+    return opts;
+  }, [employees, preparedBy]);
 
   useEffect(() => {
     if (initialData) {
@@ -127,8 +163,8 @@ export const GatePassFormModal: React.FC<GatePassFormModalProps> = ({
       setPendingIssuesAdvice(initialData.pendingIssuesAdvice || '');
 
       setStatus(initialData.status || 'PENDING');
-      setPreparedBy(initialData.preparedBy || '1 Service & Repair Technology.');
-      setAuthorizedBy(initialData.authorizedBy || 'Engr. Sagor Badsha (Chief Engineer)');
+      setPreparedBy(initialData.preparedBy || '');
+      setAuthorizedBy(initialData.authorizedBy || 'Management');
       setReceivedBy(initialData.receivedBy || '');
     } else {
       // Create fresh
@@ -172,8 +208,8 @@ export const GatePassFormModal: React.FC<GatePassFormModalProps> = ({
       setPendingIssuesAdvice('');
 
       setStatus('PENDING');
-      setPreparedBy('1 Service & Repair Technology.');
-      setAuthorizedBy('Engr. Sagor Badsha (Chief Engineer)');
+      setPreparedBy('');
+      setAuthorizedBy('Management');
       setReceivedBy('');
 
       fetchNextGatePassNo()
@@ -642,17 +678,17 @@ export const GatePassFormModal: React.FC<GatePassFormModalProps> = ({
                 { value: 'COMPLETED', label: 'COMPLETED' },
               ]}
             />
-            <Input
+            <Select
               label="হস্তান্তরকারী / প্রস্তুতকারক"
               value={preparedBy}
               onChange={(e) => setPreparedBy(e.target.value)}
-              placeholder="1 Service & Repair Technology."
+              options={preparedByOptions}
             />
             <Input
               label="অনুমোদনকারী"
               value={authorizedBy}
               onChange={(e) => setAuthorizedBy(e.target.value)}
-              placeholder="Engr. Sagor Badsha"
+              placeholder="Management"
             />
             <Input
               label="গ্রহণকারী (সংশ্লিষ্ট প্রতিষ্ঠান)"
