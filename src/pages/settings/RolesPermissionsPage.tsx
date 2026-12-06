@@ -133,7 +133,7 @@ export const RolesPermissionsPage: React.FC = () => {
     setFeedback(null);
   };
 
-  // Toggle single CRUD checkbox with smart Read dependency
+  // Toggle single CRUD checkbox independently (no auto-check/uncheck of Read)
   const handleToggleAction = (mod: PermissionModuleDef, action: CrudAction) => {
     if (isSelectedSuperAdmin || !canEdit('settings.roles')) return;
     const key = `${mod.key}.${action}`;
@@ -141,16 +141,8 @@ export const RolesPermissionsPage: React.FC = () => {
       const next = new Set(prev);
       if (next.has(key)) {
         next.delete(key);
-        // Unchecking Read automatically unchecks Create, Edit, Delete for that module
-        if (action === 'view') {
-          mod.actions.forEach((a) => next.delete(`${mod.key}.${a}`));
-        }
       } else {
         next.add(key);
-        // Checking Create/Edit/Delete automatically checks Read for that module
-        if (action !== 'view' && mod.actions.includes('view')) {
-          next.add(`${mod.key}.view`);
-        }
       }
       return next;
     });

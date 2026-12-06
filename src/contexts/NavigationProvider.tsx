@@ -5,7 +5,7 @@ import { fetchUserNavigation } from '../services/navigationService';
 import { ApiNavigationMenuItem, User } from '../types';
 import { getNavigationIcon } from '../utils/iconMap';
 import { useAuth } from '../hooks/useAuth';
-import { checkUserHasPermission } from '../hooks/usePermission';
+import { checkUserHasPermission, checkUserHasModuleAccess } from '../hooks/usePermission';
 
 /**
  * Strictly filter a navigation tree by the logged-in user's permissions.
@@ -28,7 +28,13 @@ const filterNavByPermissions = (items: NavItem[], user: User | null): NavItem[] 
         });
       }
     } else {
-      if (!item.requiredPermission || checkUserHasPermission(user, item.requiredPermission)) {
+      const perm = item.requiredPermission;
+      const canAccess = !perm
+        ? true
+        : perm.endsWith('.view')
+          ? checkUserHasModuleAccess(user, perm.slice(0, -5))
+          : checkUserHasPermission(user, perm);
+      if (canAccess) {
         filtered.push({
           ...item,
           children: undefined,

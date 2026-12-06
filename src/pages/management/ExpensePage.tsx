@@ -41,7 +41,8 @@ import {
 import { usePermission } from '../../hooks/usePermission';
 
 export const ExpensePage: React.FC = () => {
-  const { canCreate, canEdit, canDelete } = usePermission();
+  const { canView, canCreate, canEdit, canDelete } = usePermission();
+  const allowView = canView('management.expense');
   const allowCreate = canCreate('management.expense');
   const allowEdit = canEdit('management.expense');
   const allowDelete = canDelete('management.expense');
@@ -406,14 +407,16 @@ export const ExpensePage: React.FC = () => {
             Refresh
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleExportCsv()}
-            leftIcon={Download}
-          >
-            Export CSV
-          </Button>
+          {allowView && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleExportCsv()}
+              leftIcon={Download}
+            >
+              Export CSV
+            </Button>
+          )}
 
           {allowCreate && (
             <>
@@ -439,80 +442,82 @@ export const ExpensePage: React.FC = () => {
         </div>
       </div>
 
-      {/* KPI Financial Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Expense */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Total Cost (মোট খরচ)
-            </span>
-            <div className="text-2xl font-bold text-slate-900 mt-1">
-              ৳ {totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      {/* KPI Financial Summary Cards (visible only with READ permission) */}
+      {allowView && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Total Expense */}
+          <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Total Cost (মোট খরচ)
+              </span>
+              <div className="text-2xl font-bold text-slate-900 mt-1">
+                ৳ {totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <span className="text-[11px] text-slate-400 mt-0.5 block">
+                Across all filtered expenditures
+              </span>
             </div>
-            <span className="text-[11px] text-slate-400 mt-0.5 block">
-              Across all filtered expenditures
-            </span>
+            <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <TrendingDown className="w-6 h-6" />
+            </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-            <TrendingDown className="w-6 h-6" />
-          </div>
-        </div>
 
-        {/* Paid Amount */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">
-              Paid Amount (পরিশোধিত)
-            </span>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">
-              ৳ {paidAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          {/* Paid Amount */}
+          <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">
+                Paid Amount (পরিশোধিত)
+              </span>
+              <div className="text-2xl font-bold text-emerald-700 mt-1">
+                ৳ {paidAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <span className="text-[11px] text-emerald-600/70 mt-0.5 block">
+                Settled expenditures
+              </span>
             </div>
-            <span className="text-[11px] text-emerald-600/70 mt-0.5 block">
-              Settled expenditures
-            </span>
+            <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <CheckCircle className="w-6 h-6" />
+            </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-        </div>
 
-        {/* Unpaid Amount */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs font-semibold text-amber-600 uppercase tracking-wider">
-              Unpaid / Due (বকেয়া)
-            </span>
-            <div className="text-2xl font-bold text-amber-700 mt-1">
-              ৳ {unpaidAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          {/* Unpaid Amount */}
+          <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold text-amber-600 uppercase tracking-wider">
+                Unpaid / Due (বকেয়া)
+              </span>
+              <div className="text-2xl font-bold text-amber-700 mt-1">
+                ৳ {unpaidAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <span className="text-[11px] text-amber-600/70 mt-0.5 block">
+                Pending supplier/vendor payments
+              </span>
             </div>
-            <span className="text-[11px] text-amber-600/70 mt-0.5 block">
-              Pending supplier/vendor payments
-            </span>
+            <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <Clock className="w-6 h-6" />
+            </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Clock className="w-6 h-6" />
-          </div>
-        </div>
 
-        {/* Total Entries */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Total Entries (মোট রেকর্ড)
-            </span>
-            <div className="text-2xl font-bold text-slate-900 mt-1">
-              {totalCount}
+          {/* Total Entries */}
+          <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Total Entries (মোট রেকর্ড)
+              </span>
+              <div className="text-2xl font-bold text-slate-900 mt-1">
+                {totalCount}
+              </div>
+              <span className="text-[11px] text-slate-400 mt-0.5 block">
+                Expenditures logged
+              </span>
             </div>
-            <span className="text-[11px] text-slate-400 mt-0.5 block">
-              Expenditures logged
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-            <FileSpreadsheet className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+              <FileSpreadsheet className="w-6 h-6" />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main Card with DataTable & Search/Filter Toolbar */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -565,7 +570,7 @@ export const ExpensePage: React.FC = () => {
           data={expenses}
           keyExtractor={(row) => row.id}
           isLoading={isLoading}
-          selectable
+          selectable={allowView || allowDelete}
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
           actions={rowActions}
@@ -595,15 +600,17 @@ export const ExpensePage: React.FC = () => {
           }
           selectionActions={(selectedIds, clearSelection) => (
             <div className="flex items-center space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleExportCsv(selectedIds)}
-                leftIcon={Download}
-                className="bg-white text-slate-800"
-              >
-                Export Selected as CSV
-              </Button>
+              {allowView && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleExportCsv(selectedIds)}
+                  leftIcon={Download}
+                  className="bg-white text-slate-800"
+                >
+                  Export Selected as CSV
+                </Button>
+              )}
               {allowDelete && (
                 <Button
                   variant="danger"

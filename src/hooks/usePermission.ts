@@ -34,10 +34,22 @@ export const checkUserHasAnyPermission = (
   return permissionKeys.some((k) => perms.includes(k));
 };
 
+export const checkUserHasModuleAccess = (
+  user: User | null | undefined,
+  moduleKey: string
+): boolean => {
+  return checkUserHasAnyPermission(user, [
+    `${moduleKey}.view`,
+    `${moduleKey}.create`,
+    `${moduleKey}.edit`,
+    `${moduleKey}.delete`,
+  ]);
+};
+
 export const findFirstPermittedRoute = (user: User | null | undefined): string | null => {
   if (!user) return null;
   for (const mod of PERMISSION_MODULES) {
-    if (checkUserHasPermission(user, `${mod.key}.view`)) {
+    if (checkUserHasModuleAccess(user, mod.key)) {
       return mod.route;
     }
   }

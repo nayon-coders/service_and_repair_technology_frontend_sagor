@@ -46,6 +46,13 @@ const guard = (permission: string | string[], element: React.ReactNode) => (
   <ProtectedRoute requiredPermission={permission}>{element}</ProtectedRoute>
 );
 
+const modulePerms = (moduleKey: string): string[] => [
+  `${moduleKey}.view`,
+  `${moduleKey}.create`,
+  `${moduleKey}.edit`,
+  `${moduleKey}.delete`,
+];
+
 export const AppRoutes: React.FC = () => {
   return (
     <BrowserRouter>
@@ -101,47 +108,47 @@ export const AppRoutes: React.FC = () => {
             <Route path="/dashboard" element={guard('dashboard.view', <DashboardPage />)} />
 
             {/* Management Routes */}
-            <Route path="/management/income" element={guard('management.income.view', <IncomePage />)} />
-            <Route path="/management/expense" element={guard('management.expense.view', <ExpensePage />)} />
-            <Route path="/management/salary" element={guard('management.salary.view', <SalaryPage />)} />
-            <Route path="/management/office-rent" element={guard('management.office-rent.view', <OfficeRentPage />)} />
-            <Route path="/management/ta-da" element={guard('management.ta-da.view', <TaDaPage />)} />
-            <Route path="/management/others" element={guard('management.others.view', <OthersPage />)} />
+            <Route path="/management/income" element={guard(modulePerms('management.income'), <IncomePage />)} />
+            <Route path="/management/expense" element={guard(modulePerms('management.expense'), <ExpensePage />)} />
+            <Route path="/management/salary" element={guard(modulePerms('management.salary'), <SalaryPage />)} />
+            <Route path="/management/office-rent" element={guard(modulePerms('management.office-rent'), <OfficeRentPage />)} />
+            <Route path="/management/ta-da" element={guard(modulePerms('management.ta-da'), <TaDaPage />)} />
+            <Route path="/management/others" element={guard(modulePerms('management.others'), <OthersPage />)} />
             <Route path="/management" element={<Navigate to="/management/income" replace />} />
 
             {/* Service Routes */}
-            <Route path="/service/lab-in" element={guard('service.lab-in.view', <LabInPage />)} />
-            <Route path="/service/lab-out" element={guard('service.lab-out.view', <LabOutPage />)} />
-            <Route path="/service/services" element={guard('service.services.view', <ServiceListPage />)} />
+            <Route path="/service/lab-in" element={guard(modulePerms('service.lab-in'), <LabInPage />)} />
+            <Route path="/service/lab-out" element={guard(modulePerms('service.lab-out'), <LabOutPage />)} />
+            <Route path="/service/services" element={guard(modulePerms('service.services'), <ServiceListPage />)} />
             <Route path="/service/service-list" element={<Navigate to="/service/services" replace />} />
             <Route path="/service" element={<Navigate to="/service/lab-in" replace />} />
 
             {/* Customer Corporate Routes */}
             <Route
               path="/customer/corporate/bill"
-              element={guard('customer.corporate.bill.view', <CorporateBillPage />)}
+              element={guard(modulePerms('customer.corporate.bill'), <CorporateBillPage />)}
             />
             <Route
               path="/customer/corporate/requisition"
-              element={guard('customer.corporate.requisition.view', <CorporateRequisitionPage />)}
+              element={guard(modulePerms('customer.corporate.requisition'), <CorporateRequisitionPage />)}
             />
             <Route
               path="/customer/corporate/gate-pass"
-              element={guard('customer.corporate.gate-pass.view', <CorporateGatePassPage />)}
+              element={guard(modulePerms('customer.corporate.gate-pass'), <CorporateGatePassPage />)}
             />
 
             {/* Customer Non-Corporate Routes */}
             <Route
               path="/customer/non-corporate/bill"
-              element={guard('customer.non-corporate.bill.view', <NonCorporateBillPage />)}
+              element={guard(modulePerms('customer.non-corporate.bill'), <NonCorporateBillPage />)}
             />
             <Route
               path="/customer/non-corporate/requisition"
-              element={guard('customer.non-corporate.requisition.view', <NonCorporateRequisitionPage />)}
+              element={guard(modulePerms('customer.non-corporate.requisition'), <NonCorporateRequisitionPage />)}
             />
             <Route
               path="/customer/non-corporate/gate-pass"
-              element={guard('customer.non-corporate.gate-pass.view', <NonCorporateGatePassPage />)}
+              element={guard(modulePerms('customer.non-corporate.gate-pass'), <NonCorporateGatePassPage />)}
             />
 
             <Route path="/customer/corporate" element={<Navigate to="/customer/corporate/bill" replace />} />
@@ -149,23 +156,23 @@ export const AppRoutes: React.FC = () => {
             <Route path="/customer" element={<Navigate to="/customer/corporate/bill" replace />} />
 
             {/* Employee Management Routes */}
-            <Route path="/employees" element={guard('employee.view', <EmployeePage />)} />
+            <Route path="/employees" element={guard(modulePerms('employee'), <EmployeePage />)} />
             <Route path="/employee-management" element={<Navigate to="/employees" replace />} />
 
             {/* Settings Routes */}
-            <Route path="/settings/profile" element={guard('settings.profile.view', <ProfileSettingsPage />)} />
+            <Route path="/settings/profile" element={guard(modulePerms('settings.profile'), <ProfileSettingsPage />)} />
             <Route
               path="/settings/change-password"
-              element={guard('settings.change-password.view', <ChangePasswordPage />)}
+              element={guard(modulePerms('settings.change-password'), <ChangePasswordPage />)}
             />
-            <Route path="/settings/system" element={guard('settings.system.view', <SystemSettingsPage />)} />
+            <Route path="/settings/system" element={guard(modulePerms('settings.system'), <SystemSettingsPage />)} />
             <Route
               path="/settings/problem-templates"
-              element={guard('settings.problem-templates.view', <ProblemTemplatesPage />)}
+              element={guard(modulePerms('settings.problem-templates'), <ProblemTemplatesPage />)}
             />
             <Route
               path="/settings/roles"
-              element={guard('settings.roles.view', <RolesPermissionsPage />)}
+              element={guard(modulePerms('settings.roles'), <RolesPermissionsPage />)}
             />
             <Route path="/settings" element={<Navigate to="/settings/profile" replace />} />
           </Route>
