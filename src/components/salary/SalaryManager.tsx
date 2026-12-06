@@ -34,7 +34,8 @@ import {
   updateSalaryRecord, 
   deleteSalaryRecord, 
   bulkDeleteSalaryRecords, 
-  downloadSalaryCsv 
+  downloadSalaryCsv,
+  downloadSalaryExcel 
 } from '../../services/salaryService';
 import { SalaryFormModal } from './SalaryFormModal';
 import { usePermission } from '../../hooks/usePermission';
@@ -171,6 +172,20 @@ export const SalaryManager: React.FC = () => {
     } catch (err: unknown) {
       const e = err as Error;
       alert(`Failed to export CSV: ${e.message}`);
+    }
+  };
+
+  // Handle Official Styled Salary Seat Excel Export (.xlsx)
+  const handleExportExcel = async () => {
+    try {
+      await downloadSalaryExcel({
+        month: selectedMonth === 'ALL' ? undefined : selectedMonth,
+        status: statusFilter,
+        search: searchQuery.trim() || undefined,
+      });
+    } catch (err: unknown) {
+      const e = err as Error;
+      alert(`Failed to export Excel: ${e.message}`);
     }
   };
 
@@ -427,10 +442,19 @@ export const SalaryManager: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
+            onClick={handleExportExcel}
+          >
+            <FileSpreadsheet className="w-4 h-4 mr-1.5 text-emerald-600" />
+            Export Excel (.xlsx)
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={handleExportCsv}
           >
             <Download className="w-4 h-4 mr-1.5" />
-            Export CSV
+            CSV
           </Button>
 
           <Button

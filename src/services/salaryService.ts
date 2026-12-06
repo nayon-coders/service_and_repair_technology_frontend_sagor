@@ -77,3 +77,24 @@ export const downloadSalaryCsv = async (params: SalaryFilterParams = {}): Promis
   window.URL.revokeObjectURL(url);
 };
 
+export const downloadSalaryExcel = async (params: SalaryFilterParams = {}): Promise<void> => {
+  const response = await apiClient.get('/management/salary/export/excel', {
+    params,
+    responseType: 'blob',
+  });
+
+  const blob = new Blob([response.data], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  const monthTag = params.month && params.month !== 'ALL' ? params.month : 'All Months';
+  const filename = `Salary Seat ( ${monthTag}).xlsx`;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+};
+
