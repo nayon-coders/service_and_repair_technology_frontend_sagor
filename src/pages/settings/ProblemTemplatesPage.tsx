@@ -11,8 +11,14 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/common';
 import { fetchProblemTemplates, saveProblemTemplates } from '../../services/templateService';
+import { usePermission } from '../../hooks/usePermission';
 
 export const ProblemTemplatesPage: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('settings.problem-templates');
+  const allowEdit = canEdit('settings.problem-templates');
+  const allowDelete = canDelete('settings.problem-templates');
+  const allowSave = allowCreate || allowEdit || allowDelete;
   const [templates, setTemplates] = useState<string[]>([]);
   const [singleInput, setSingleInput] = useState<string>('');
   const [bulkInput, setBulkInput] = useState<string>('');
@@ -130,27 +136,31 @@ export const ProblemTemplatesPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleResetDefaults}
-            className="text-xs"
-          >
-            <RotateCcw className="w-3.5 h-3.5 mr-1" />
-            ডিফল্ট রিস্টোর
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleSave}
-            isLoading={isSaving}
-            className="text-xs shadow-sm bg-blue-600 hover:bg-blue-500 text-white"
-          >
-            <Save className="w-3.5 h-3.5 mr-1" />
-            সংরক্ষণ করুন (Save Changes)
-          </Button>
-        </div>
+        {allowSave && (
+          <div className="flex items-center gap-2">
+            {allowEdit && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleResetDefaults}
+                className="text-xs"
+              >
+                <RotateCcw className="w-3.5 h-3.5 mr-1" />
+                ডিফল্ট রিস্টোর
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleSave}
+              isLoading={isSaving}
+              className="text-xs shadow-sm bg-blue-600 hover:bg-blue-500 text-white"
+            >
+              <Save className="w-3.5 h-3.5 mr-1" />
+              সংরক্ষণ করুন (Save Changes)
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Feedback Banner */}
@@ -183,6 +193,7 @@ export const ProblemTemplatesPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left: Add Controls */}
+        {allowCreate && (
         <div className="space-y-4 lg:col-span-1">
           {/* Single Add Box */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -260,9 +271,10 @@ export const ProblemTemplatesPage: React.FC = () => {
             </p>
           </div>
         </div>
+        )}
 
         {/* Right: Template List */}
-        <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
+        <div className={`${allowCreate ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between`}>
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
@@ -308,14 +320,16 @@ export const ProblemTemplatesPage: React.FC = () => {
                         {tmpl}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(idx)}
-                      title="মুছে ফেলুন"
-                      className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors flex-shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {allowDelete && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(idx)}
+                        title="মুছে ফেলুন"
+                        className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors flex-shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

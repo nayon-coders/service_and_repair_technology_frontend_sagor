@@ -19,11 +19,13 @@ import {
   Car
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { usePermission } from '../../hooks/usePermission';
 import { fetchDashboardStats } from '../../services/dashboardService';
 import { DashboardStats } from '../../types';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const { canView } = usePermission();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,21 +87,25 @@ export const DashboardPage: React.FC = () => {
             <span>Refresh</span>
           </button>
 
-          <Link
-            to="/management/salary"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition"
-          >
-            <DollarSign className="w-3.5 h-3.5" />
-            <span>Process Salary</span>
-          </Link>
+          {canView('management.salary') && (
+            <Link
+              to="/management/salary"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition"
+            >
+              <DollarSign className="w-3.5 h-3.5" />
+              <span>Process Salary</span>
+            </Link>
+          )}
 
-          <Link
-            to="/settings/system"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200 transition"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-            <span>Desktop Software</span>
-          </Link>
+          {canView('settings.system') && (
+            <Link
+              to="/settings/system"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200 transition"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+              <span>Desktop Software</span>
+            </Link>
+          )}
         </div>
       </div>
 

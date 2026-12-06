@@ -34,8 +34,13 @@ import {
   downloadLabOutsCsv 
 } from '../../services/labInventoryService';
 import { LabOutFormModal } from './LabOutFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 export const LabOutManager: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('service.lab-out');
+  const allowEdit = canEdit('service.lab-out');
+  const allowDelete = canDelete('service.lab-out');
   const [items, setItems] = useState<LabOutRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalQuantity, setTotalQuantity] = useState<number>(0);
@@ -244,25 +249,33 @@ export const LabOutManager: React.FC = () => {
     },
   ];
 
-  // Row Actions
+  // Row Actions (permission filtered)
   const actions: RowAction<LabOutRecord>[] = [
-    {
-      label: 'Edit Dispatch',
-      icon: Edit,
-      onClick: (r) => {
-        setActiveItem(r);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (r) => {
-        setActiveItem(r);
-        setIsDeleteModalOpen(true);
-      },
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'Edit Dispatch',
+            icon: Edit,
+            onClick: (r: LabOutRecord) => {
+              setActiveItem(r);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (r: LabOutRecord) => {
+              setActiveItem(r);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -292,16 +305,18 @@ export const LabOutManager: React.FC = () => {
             Export CSV
           </Button>
 
-          <Button
-            variant="primary"
-            leftIcon={Plus}
-            onClick={() => {
-              setActiveItem(null);
-              setIsFormModalOpen(true);
-            }}
-          >
-            + Create Lab Out
-          </Button>
+          {allowCreate && (
+            <Button
+              variant="primary"
+              leftIcon={Plus}
+              onClick={() => {
+                setActiveItem(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              + Create Lab Out
+            </Button>
+          )}
         </div>
       </div>
 
@@ -395,7 +410,7 @@ export const LabOutManager: React.FC = () => {
             Refresh
           </Button>
 
-          {selectedIds.length > 0 && (
+          {allowDelete && selectedIds.length > 0 && (
             <Button
               variant="danger"
               leftIcon={Trash2}

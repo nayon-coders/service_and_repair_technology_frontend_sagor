@@ -42,6 +42,7 @@ import {
 } from '../../services/requisitionService';
 import { RequisitionPrintModal } from './RequisitionPrintModal';
 import { RequisitionFormModal } from './RequisitionFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 interface RequisitionManagerProps {
   customerType: CustomerType;
@@ -54,6 +55,19 @@ export const RequisitionManager: React.FC<RequisitionManagerProps> = ({
   title,
   subtitle,
 }) => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const permBase =
+    customerType === 'CORPORATE'
+      ? 'customer.corporate.requisition'
+      : 'customer.non-corporate.requisition';
+  const billPermBase =
+    customerType === 'CORPORATE'
+      ? 'customer.corporate.bill'
+      : 'customer.non-corporate.bill';
+  const allowCreate = canCreate(permBase);
+  const allowEdit = canEdit(permBase);
+  const allowDelete = canDelete(permBase);
+  const allowCreateBill = canCreate(billPermBase);
   const navigate = useNavigate();
   const [requisitions, setRequisitions] = useState<RequisitionRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
@@ -273,14 +287,21 @@ export const RequisitionManager: React.FC<RequisitionManagerProps> = ({
   ];
 
   const rowActions: RowAction<RequisitionRecord>[] = [
-    {
-      label: 'Create Bill Voucher',
-      icon: Receipt,
-      onClick: (r) => {
-        const path = customerType === 'CORPORATE' ? '/customer/corporate/bill' : '/customer/non-corporate/bill';
-        navigate(`${path}?requisitionId=${r.id}`);
-      },
-    },
+    ...(allowCreateBill
+      ? [
+          {
+            label: 'Create Bill Voucher',
+            icon: Receipt,
+            onClick: (r: RequisitionRecord) => {
+              const path =
+                customerType === 'CORPORATE'
+                  ? '/customer/corporate/bill'
+                  : '/customer/non-corporate/bill';
+              navigate(`${path}?requisitionId=${r.id}`);
+            },
+          },
+        ]
+      : []),
     {
       label: 'Print Estimate (New Tab)',
       icon: Printer,
@@ -296,23 +317,31 @@ export const RequisitionManager: React.FC<RequisitionManagerProps> = ({
         setIsPrintModalOpen(true);
       },
     },
-    {
-      label: 'Edit',
-      icon: Edit,
-      onClick: (r) => {
-        setActiveRequisition(r);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (r) => {
-        setActiveRequisition(r);
-        setIsDeleteModalOpen(true);
-      },
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'Edit',
+            icon: Edit,
+            onClick: (r: RequisitionRecord) => {
+              setActiveRequisition(r);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (r: RequisitionRecord) => {
+              setActiveRequisition(r);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -349,17 +378,19 @@ export const RequisitionManager: React.FC<RequisitionManagerProps> = ({
             Export CSV
           </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            leftIcon={Plus}
-            onClick={() => {
-              setActiveRequisition(null);
-              setIsFormModalOpen(true);
-            }}
-          >
-            New Requisition Estimate
-          </Button>
+          {allowCreate && (
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={Plus}
+              onClick={() => {
+                setActiveRequisition(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              New Requisition Estimate
+            </Button>
+          )}
         </div>
       </div>
 
@@ -475,14 +506,16 @@ export const RequisitionManager: React.FC<RequisitionManagerProps> = ({
           }}
           selectionActions={(selected, clear) => (
             <div className="flex items-center gap-2">
-              <Button
-                variant="danger"
-                size="sm"
-                leftIcon={Trash2}
-                onClick={() => setIsBulkDeleteModalOpen(true)}
-              >
-                Delete Selected ({selected.length})
-              </Button>
+              {allowDelete && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  leftIcon={Trash2}
+                  onClick={() => setIsBulkDeleteModalOpen(true)}
+                >
+                  Delete Selected ({selected.length})
+                </Button>
+              )}
               <Button variant="ghost" size="sm" onClick={clear}>
                 Clear
               </Button>

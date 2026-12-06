@@ -23,6 +23,8 @@ import {
   UserCheck, 
   Lock, 
   Sliders, 
+  AlertCircle,
+  Shield,
   Folder, 
   LucideIcon 
 } from 'lucide-react';
@@ -52,6 +54,8 @@ const iconDictionary: Record<string, LucideIcon> = {
   UserCheck,
   Lock,
   Sliders,
+  AlertCircle,
+  Shield,
 };
 
 export const getNavigationIcon = (iconName: string): LucideIcon => {

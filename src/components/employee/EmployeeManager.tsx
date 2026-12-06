@@ -37,8 +37,13 @@ import {
   downloadEmployeesCsv 
 } from '../../services/employeeService';
 import { EmployeeFormModal } from './EmployeeFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 export const EmployeeManager: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('employee');
+  const allowEdit = canEdit('employee');
+  const allowDelete = canDelete('employee');
   const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalBasicSalary, setTotalBasicSalary] = useState<number>(0);
@@ -273,25 +278,33 @@ export const EmployeeManager: React.FC = () => {
     },
   ];
 
-  // Row Actions
+  // Row Actions (permission filtered)
   const actions: RowAction<EmployeeRecord>[] = [
-    {
-      label: 'Edit Profile',
-      icon: Edit,
-      onClick: (r) => {
-        setActiveEmployee(r);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'Delete Employee',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (r) => {
-        setActiveEmployee(r);
-        setIsDeleteModalOpen(true);
-      },
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'Edit Profile',
+            icon: Edit,
+            onClick: (r: EmployeeRecord) => {
+              setActiveEmployee(r);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete Employee',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (r: EmployeeRecord) => {
+              setActiveEmployee(r);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -321,16 +334,18 @@ export const EmployeeManager: React.FC = () => {
             Export CSV
           </Button>
 
-          <Button
-            variant="primary"
-            leftIcon={Plus}
-            onClick={() => {
-              setActiveEmployee(null);
-              setIsFormModalOpen(true);
-            }}
-          >
-            + Add Employee
-          </Button>
+          {allowCreate && (
+            <Button
+              variant="primary"
+              leftIcon={Plus}
+              onClick={() => {
+                setActiveEmployee(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              + Add Employee
+            </Button>
+          )}
         </div>
       </div>
 
@@ -439,7 +454,7 @@ export const EmployeeManager: React.FC = () => {
             Refresh
           </Button>
 
-          {selectedIds.length > 0 && (
+          {allowDelete && selectedIds.length > 0 && (
             <Button
               variant="danger"
               leftIcon={Trash2}

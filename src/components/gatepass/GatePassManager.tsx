@@ -42,6 +42,7 @@ import {
 } from '../../services/gatePassService';
 import { GatePassPrintModal } from './GatePassPrintModal';
 import { GatePassFormModal } from './GatePassFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 interface GatePassManagerProps {
   customerType: CustomerType;
@@ -54,6 +55,14 @@ export const GatePassManager: React.FC<GatePassManagerProps> = ({
   title,
   subtitle,
 }) => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const permBase =
+    customerType === 'CORPORATE'
+      ? 'customer.corporate.gate-pass'
+      : 'customer.non-corporate.gate-pass';
+  const allowCreate = canCreate(permBase);
+  const allowEdit = canEdit(permBase);
+  const allowDelete = canDelete(permBase);
   const [gatePasses, setGatePasses] = useState<GatePassRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalReceivingCount, setTotalReceivingCount] = useState<number>(0);
@@ -293,23 +302,31 @@ export const GatePassManager: React.FC<GatePassManagerProps> = ({
         setIsPrintModalOpen(true);
       },
     },
-    {
-      label: 'সম্পাদনা (Edit)',
-      icon: Edit,
-      onClick: (r) => {
-        setActiveGatePass(r);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'মুছে ফেলুন',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (r) => {
-        setActiveGatePass(r);
-        setIsDeleteModalOpen(true);
-      },
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'সম্পাদনা (Edit)',
+            icon: Edit,
+            onClick: (r: GatePassRecord) => {
+              setActiveGatePass(r);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'মুছে ফেলুন',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (r: GatePassRecord) => {
+              setActiveGatePass(r);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   const openCreateModal = (kind: ChallanKind) => {
@@ -346,23 +363,27 @@ export const GatePassManager: React.FC<GatePassManagerProps> = ({
             Refresh
           </Button>
           
-          <Button
-            variant="primary"
-            size="sm"
-            leftIcon={ArrowDownLeft}
-            onClick={() => openCreateModal('RECEIVING')}
-          >
-            + মেশিন গ্রহণ চালান
-          </Button>
+          {allowCreate && (
+            <>
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={ArrowDownLeft}
+                onClick={() => openCreateModal('RECEIVING')}
+              >
+                + মেশিন গ্রহণ চালান
+              </Button>
 
-          <Button
-            variant="success"
-            size="sm"
-            leftIcon={RotateCcw}
-            onClick={() => openCreateModal('RETURN')}
-          >
-            + মেশিন ফেরত চালান
-          </Button>
+              <Button
+                variant="success"
+                size="sm"
+                leftIcon={RotateCcw}
+                onClick={() => openCreateModal('RETURN')}
+              >
+                + মেশিন ফেরত চালান
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -492,14 +513,16 @@ export const GatePassManager: React.FC<GatePassManagerProps> = ({
           }}
           selectionActions={(selected, clear) => (
             <div className="flex items-center gap-2">
-              <Button
-                variant="danger"
-                size="sm"
-                leftIcon={Trash2}
-                onClick={() => setIsBulkDeleteModalOpen(true)}
-              >
-                Delete Selected ({selected.length})
-              </Button>
+              {allowDelete && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  leftIcon={Trash2}
+                  onClick={() => setIsBulkDeleteModalOpen(true)}
+                >
+                  Delete Selected ({selected.length})
+                </Button>
+              )}
               <Button variant="ghost" size="sm" onClick={clear}>
                 Clear
               </Button>

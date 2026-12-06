@@ -39,8 +39,13 @@ import {
   downloadOfficeRentCsv 
 } from '../../services/officeRentService';
 import { OfficeRentFormModal } from './OfficeRentFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 export const OfficeRentManager: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('management.office-rent');
+  const allowEdit = canEdit('management.office-rent');
+  const allowDelete = canDelete('management.office-rent');
   const [rents, setRents] = useState<OfficeRentRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalAmount, setTotalAmount] = useState<number>(0);
@@ -289,30 +294,38 @@ export const OfficeRentManager: React.FC = () => {
     },
   ];
 
-  // Row Actions
+  // Row Actions (permission filtered)
   const actions: RowAction<OfficeRentRecord>[] = [
-    {
-      label: 'Toggle Paid / Unpaid',
-      icon: Check,
-      onClick: (r) => handleToggleStatus(r),
-    },
-    {
-      label: 'Edit Record',
-      icon: Edit,
-      onClick: (r) => {
-        setActiveRent(r);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (r) => {
-        setActiveRent(r);
-        setIsDeleteModalOpen(true);
-      },
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'Toggle Paid / Unpaid',
+            icon: Check,
+            onClick: (r: OfficeRentRecord) => handleToggleStatus(r),
+          },
+          {
+            label: 'Edit Record',
+            icon: Edit,
+            onClick: (r: OfficeRentRecord) => {
+              setActiveRent(r);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (r: OfficeRentRecord) => {
+              setActiveRent(r);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -342,16 +355,18 @@ export const OfficeRentManager: React.FC = () => {
             Export CSV
           </Button>
 
-          <Button
-            variant="primary"
-            leftIcon={Plus}
-            onClick={() => {
-              setActiveRent(null);
-              setIsFormModalOpen(true);
-            }}
-          >
-            Add Office Rent
-          </Button>
+          {allowCreate && (
+            <Button
+              variant="primary"
+              leftIcon={Plus}
+              onClick={() => {
+                setActiveRent(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              Add Office Rent
+            </Button>
+          )}
         </div>
       </div>
 
@@ -460,7 +475,7 @@ export const OfficeRentManager: React.FC = () => {
             Refresh
           </Button>
 
-          {selectedIds.length > 0 && (
+          {allowDelete && selectedIds.length > 0 && (
             <Button
               variant="danger"
               leftIcon={Trash2}

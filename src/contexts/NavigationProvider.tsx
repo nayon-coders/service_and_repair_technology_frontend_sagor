@@ -2,13 +2,48 @@ import React, { useState, useEffect, useCallback, ReactNode } from 'react';
 import { NavItem, navigationConfig } from '../config/navigation';
 import { NavigationContext } from './navigationContextDef';
 import { fetchUserNavigation } from '../services/navigationService';
-import { ApiNavigationMenuItem } from '../types';
+import { ApiNavigationMenuItem, User } from '../types';
 import { getNavigationIcon } from '../utils/iconMap';
 import { useAuth } from '../hooks/useAuth';
+import { checkUserHasPermission } from '../hooks/usePermission';
+
+/**
+ * Strictly filter a navigation tree by the logged-in user's permissions.
+ * Empty parent folders are pruned completely so users NEVER see menus they lack access to.
+ */
+const filterNavByPermissions = (items: NavItem[], user: User | null): NavItem[] => {
+  if (!user) return [];
+
+  const filtered: NavItem[] = [];
+  for (const item of items) {
+    const isFolder = !item.href;
+    if (isFolder) {
+      const permittedChildren = item.children
+        ? filterNavByPermissions(item.children, user)
+        : [];
+      if (permittedChildren.length > 0) {
+        filtered.push({
+          ...item,
+          children: permittedChildren,
+        });
+      }
+    } else {
+      if (!item.requiredPermission || checkUserHasPermission(user, item.requiredPermission)) {
+        filtered.push({
+          ...item,
+          children: undefined,
+        });
+      }
+    }
+  }
+  return filtered;
+};
 
 export const NavigationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth();
-  const [navItems, setNavItems] = useState<NavItem[]>(() => navigationConfig);
+  const { user, isAuthenticated } = useAuth();
+  const [navItems, setNavItems] = useState<NavItem[]>(() =>
+    filterNavByPermissions(navigationConfig, user)
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,14 +54,18 @@ export const NavigationProvider: React.FC<{ children: ReactNode }> = ({ children
       title: item.title,
       href: item.path || undefined,
       icon: getNavigationIcon(item.icon),
-      children: item.children && item.children.length > 0 ? transformApiMenu(item.children) : undefined,
+      requiredPermission: item.requiredPermission || undefined,
+      children:
+        item.children && item.children.length > 0
+          ? transformApiMenu(item.children)
+          : undefined,
     }));
   }, []);
 
-  // Merge static navigationConfig into dynamic items and enforce exact ordering
-  const mergeMenus = (dynamicItems: NavItem[], staticItems: NavItem[]): NavItem[] => {
+  // Merge permitted static navigationConfig into permitted dynamic items and enforce exact ordering
+  const mergeMenus = (dynamicItems: NavItem[], permittedStatic: NavItem[]): NavItem[] => {
     const result = [...dynamicItems];
-    for (const staticItem of staticItems) {
+    for (const staticItem of permittedStatic) {
       const matchIndex = result.findIndex((d) => d.id === staticItem.id);
       if (matchIndex === -1) {
         result.push(staticItem);
@@ -40,7 +79,7 @@ export const NavigationProvider: React.FC<{ children: ReactNode }> = ({ children
 
     // Sort matching staticItems order to guarantee exact serial across all menus and submenus
     const orderMap = new Map<string, number>();
-    staticItems.forEach((it, index) => orderMap.set(it.id, index));
+    permittedStatic.forEach((it, index) => orderMap.set(it.id, index));
 
     return result.sort((a, b) => {
       const orderA = orderMap.has(a.id) ? orderMap.get(a.id)! : 999;
@@ -50,34 +89,35 @@ export const NavigationProvider: React.FC<{ children: ReactNode }> = ({ children
   };
 
   const loadNavigation = useCallback(async () => {
-    if (!isAuthenticated) {
-      setNavItems(navigationConfig);
+    if (!isAuthenticated || !user) {
+      setNavItems([]);
       setIsLoading(false);
       return;
     }
+
+    const permittedStatic = filterNavByPermissions(navigationConfig, user);
 
     setIsLoading(true);
     setError(null);
     try {
       const apiItems = await fetchUserNavigation();
       if (apiItems && apiItems.length > 0) {
-        const transformed = transformApiMenu(apiItems);
-        const merged = mergeMenus(transformed, navigationConfig);
+        const transformed = filterNavByPermissions(transformApiMenu(apiItems), user);
+        const merged = mergeMenus(transformed, permittedStatic);
         setNavItems(merged);
       } else {
-        setNavItems(navigationConfig);
+        setNavItems(permittedStatic);
       }
     } catch (err: unknown) {
-      // Graceful fallback to static configuration on network hiccup
-      console.warn('Could not load dynamic navigation from backend, using baseline fallback:', err);
-      setNavItems(navigationConfig);
+      console.warn('Could not load dynamic navigation from backend, using permission-filtered fallback:', err);
+      setNavItems(permittedStatic);
       if (err instanceof Error) {
         setError(err.message);
       }
     } finally {
       setIsLoading(false);
     }
-  }, [isAuthenticated, transformApiMenu]);
+  }, [isAuthenticated, user, transformApiMenu]);
 
   useEffect(() => {
     loadNavigation();
@@ -96,4 +136,3 @@ export const NavigationProvider: React.FC<{ children: ReactNode }> = ({ children
     </NavigationContext.Provider>
   );
 };
-

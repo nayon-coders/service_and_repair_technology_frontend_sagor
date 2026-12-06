@@ -44,8 +44,13 @@ import {
 } from '../../services/taDaService';
 import { TaDaPrintModal } from './TaDaPrintModal';
 import { TaDaFormModal, TaDaEmployeePrefill } from './TaDaFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 export const TaDaManager: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('management.ta-da');
+  const allowEdit = canEdit('management.ta-da');
+  const allowDelete = canDelete('management.ta-da');
   const [bills, setBills] = useState<TaDaBillRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalAmount, setTotalAmount] = useState<number>(0);
@@ -348,22 +353,26 @@ export const TaDaManager: React.FC = () => {
     },
   ];
 
-  // Row Actions
+  // Row Actions (permission filtered)
   const actions: RowAction<TaDaBillRecord>[] = [
-    {
-      label: 'Add More TA/DA',
-      icon: PlusCircle,
-      onClick: (r) => {
-        setActiveBill(null);
-        setPrefillEmployee({
-          employeeName: r.employeeName,
-          designation: r.designation,
-          employeeId: r.employeeId,
-          department: r.department,
-        });
-        setIsFormModalOpen(true);
-      },
-    },
+    ...(allowCreate
+      ? [
+          {
+            label: 'Add More TA/DA',
+            icon: PlusCircle,
+            onClick: (r: TaDaBillRecord) => {
+              setActiveBill(null);
+              setPrefillEmployee({
+                employeeName: r.employeeName,
+                designation: r.designation,
+                employeeId: r.employeeId,
+                department: r.department,
+              });
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
     {
       label: 'Download Excel (.xlsx)',
       icon: FileSpreadsheet,
@@ -386,24 +395,32 @@ export const TaDaManager: React.FC = () => {
         window.open(`/management/ta-da/${r.id}/print`, '_blank');
       },
     },
-    {
-      label: 'Edit Claim',
-      icon: Edit,
-      onClick: (r) => {
-        setPrefillEmployee(null);
-        setActiveBill(r);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (r) => {
-        setActiveBill(r);
-        setIsDeleteModalOpen(true);
-      },
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'Edit Claim',
+            icon: Edit,
+            onClick: (r: TaDaBillRecord) => {
+              setPrefillEmployee(null);
+              setActiveBill(r);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (r: TaDaBillRecord) => {
+              setActiveBill(r);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -441,17 +458,19 @@ export const TaDaManager: React.FC = () => {
             CSV
           </Button>
 
-          <Button
-            variant="primary"
-            leftIcon={Plus}
-            onClick={() => {
-              setActiveBill(null);
-              setPrefillEmployee(null);
-              setIsFormModalOpen(true);
-            }}
-          >
-            New TA/DA Claim
-          </Button>
+          {allowCreate && (
+            <Button
+              variant="primary"
+              leftIcon={Plus}
+              onClick={() => {
+                setActiveBill(null);
+                setPrefillEmployee(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              New TA/DA Claim
+            </Button>
+          )}
         </div>
       </div>
 
@@ -564,7 +583,7 @@ export const TaDaManager: React.FC = () => {
             Refresh
           </Button>
 
-          {selectedIds.length > 0 && (
+          {allowDelete && selectedIds.length > 0 && (
             <Button
               variant="danger"
               leftIcon={Trash2}

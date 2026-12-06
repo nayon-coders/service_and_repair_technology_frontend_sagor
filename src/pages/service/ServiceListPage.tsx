@@ -22,8 +22,13 @@ import {
   updateService, 
   deleteService 
 } from '../../services/serviceCatalogService';
+import { usePermission } from '../../hooks/usePermission';
 
 export const ServiceListPage: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('service.services');
+  const allowEdit = canEdit('service.services');
+  const allowDelete = canDelete('service.services');
   const [services, setServices] = useState<ServiceCatalogItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -193,17 +198,19 @@ export const ServiceListPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="primary"
-            leftIcon={Plus}
-            onClick={openCreateModal}
-            className="shadow-sm font-semibold"
-          >
-            Add New Service
-          </Button>
-        </div>
+        {allowCreate && (
+          <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              variant="primary"
+              leftIcon={Plus}
+              onClick={openCreateModal}
+              className="shadow-sm font-semibold"
+            >
+              Add New Service
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Feedback Alert */}
@@ -348,22 +355,27 @@ export const ServiceListPage: React.FC = () => {
                     </td>
                     <td className="py-3 px-4 text-center">
                       <div className="flex items-center justify-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(service)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"
-                          title="Edit Service"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingId(service.id)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"
-                          title="Delete Service"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {allowEdit && (
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(service)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"
+                            title="Edit Service"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {allowDelete && (
+                          <button
+                            type="button"
+                            onClick={() => setDeletingId(service.id)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"
+                            title="Delete Service"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {!allowEdit && !allowDelete && <span className="text-slate-300">—</span>}
                       </div>
                     </td>
                   </tr>

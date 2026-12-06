@@ -107,10 +107,10 @@ export const LoginPage: React.FC = () => {
             </div>
           </Link>
           <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-white">
-            Admin Portal Authentication
+            Portal Authentication
           </h2>
           <p className="mt-1.5 text-xs text-slate-400">
-            Enter your authorized administrator credentials to access the console
+            Admin &amp; Employee Login — sign in with your authorized email and password
           </p>
         </div>
 

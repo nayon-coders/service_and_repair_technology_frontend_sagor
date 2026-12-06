@@ -42,6 +42,7 @@ import {
 } from '../../services/voucherService';
 import { BillVoucherPrintModal } from './BillVoucherPrintModal';
 import { BillVoucherFormModal } from './BillVoucherFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 interface BillVoucherManagerProps {
   customerType: CustomerType;
@@ -54,6 +55,11 @@ export const BillVoucherManager: React.FC<BillVoucherManagerProps> = ({
   title,
   subtitle,
 }) => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const permBase = customerType === 'CORPORATE' ? 'customer.corporate.bill' : 'customer.non-corporate.bill';
+  const allowCreate = canCreate(permBase);
+  const allowEdit = canEdit(permBase);
+  const allowDelete = canDelete(permBase);
   const [vouchers, setVouchers] = useState<BillVoucherRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalGrandAmount, setTotalGrandAmount] = useState<number>(0);
@@ -308,7 +314,7 @@ export const BillVoucherManager: React.FC<BillVoucherManagerProps> = ({
     },
   ];
 
-  // Row Actions
+  // Row Actions (permission filtered)
   const rowActions: RowAction<BillVoucherRecord>[] = [
     {
       label: 'Print Invoice (New Tab)',
@@ -325,23 +331,31 @@ export const BillVoucherManager: React.FC<BillVoucherManagerProps> = ({
         setIsPrintModalOpen(true);
       },
     },
-    {
-      label: 'Edit',
-      icon: Edit,
-      onClick: (v) => {
-        setActiveVoucher(v);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (v) => {
-        setActiveVoucher(v);
-        setIsDeleteModalOpen(true);
-      },
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'Edit',
+            icon: Edit,
+            onClick: (v: BillVoucherRecord) => {
+              setActiveVoucher(v);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (v: BillVoucherRecord) => {
+              setActiveVoucher(v);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -378,17 +392,19 @@ export const BillVoucherManager: React.FC<BillVoucherManagerProps> = ({
             Export CSV
           </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            leftIcon={Plus}
-            onClick={() => {
-              setActiveVoucher(null);
-              setIsFormModalOpen(true);
-            }}
-          >
-            New Bill Voucher
-          </Button>
+          {allowCreate && (
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={Plus}
+              onClick={() => {
+                setActiveVoucher(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              New Bill Voucher
+            </Button>
+          )}
         </div>
       </div>
 
@@ -519,14 +535,16 @@ export const BillVoucherManager: React.FC<BillVoucherManagerProps> = ({
           }}
           selectionActions={(selected, clear) => (
             <div className="flex items-center gap-2">
-              <Button
-                variant="danger"
-                size="sm"
-                leftIcon={Trash2}
-                onClick={() => setIsBulkDeleteModalOpen(true)}
-              >
-                Delete Selected ({selected.length})
-              </Button>
+              {allowDelete && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  leftIcon={Trash2}
+                  onClick={() => setIsBulkDeleteModalOpen(true)}
+                >
+                  Delete Selected ({selected.length})
+                </Button>
+              )}
               <Button variant="ghost" size="sm" onClick={clear}>
                 Clear
               </Button>

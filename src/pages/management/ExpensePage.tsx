@@ -38,8 +38,13 @@ import {
   importExpensesFile, 
   downloadExpenseCsv 
 } from '../../services/expenseService';
+import { usePermission } from '../../hooks/usePermission';
 
 export const ExpensePage: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('management.expense');
+  const allowEdit = canEdit('management.expense');
+  const allowDelete = canDelete('management.expense');
   // State management
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
@@ -341,19 +346,27 @@ export const ExpensePage: React.FC = () => {
     },
   ];
 
-  // Table Row Actions
+  // Table Row Actions (permission filtered)
   const rowActions: RowAction<ExpenseRecord>[] = [
-    {
-      label: 'Edit',
-      icon: Edit,
-      onClick: handleOpenEditModal,
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: handleOpenDeleteModal,
-    },
+    ...(allowEdit
+      ? [
+          {
+            label: 'Edit',
+            icon: Edit,
+            onClick: handleOpenEditModal,
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: handleOpenDeleteModal,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -402,23 +415,27 @@ export const ExpensePage: React.FC = () => {
             Export CSV
           </Button>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setIsImportModalOpen(true)}
-            leftIcon={Upload}
-          >
-            Upload Excel (.xlsx)
-          </Button>
+          {allowCreate && (
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsImportModalOpen(true)}
+                leftIcon={Upload}
+              >
+                Upload Excel (.xlsx)
+              </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleOpenAddModal}
-            leftIcon={Plus}
-          >
-            Add Expense
-          </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleOpenAddModal}
+                leftIcon={Plus}
+              >
+                Add Expense
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -570,9 +587,11 @@ export const ExpensePage: React.FC = () => {
           emptyTitle="No expense records found"
           emptyDescription="Start tracking expenditures by adding a new expense or importing an Excel workbook."
           emptyAction={
-            <Button variant="primary" size="sm" onClick={handleOpenAddModal} leftIcon={Plus}>
-              Add Expense
-            </Button>
+            allowCreate ? (
+              <Button variant="primary" size="sm" onClick={handleOpenAddModal} leftIcon={Plus}>
+                Add Expense
+              </Button>
+            ) : undefined
           }
           selectionActions={(selectedIds, clearSelection) => (
             <div className="flex items-center space-x-2">
@@ -585,14 +604,16 @@ export const ExpensePage: React.FC = () => {
               >
                 Export Selected as CSV
               </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => setIsBulkDeleteModalOpen(true)}
-                leftIcon={Trash2}
-              >
-                Delete Selected ({selectedIds.length})
-              </Button>
+              {allowDelete && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setIsBulkDeleteModalOpen(true)}
+                  leftIcon={Trash2}
+                >
+                  Delete Selected ({selectedIds.length})
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"

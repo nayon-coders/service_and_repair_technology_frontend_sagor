@@ -37,8 +37,13 @@ import {
   downloadSalaryCsv 
 } from '../../services/salaryService';
 import { SalaryFormModal } from './SalaryFormModal';
+import { usePermission } from '../../hooks/usePermission';
 
 export const SalaryManager: React.FC = () => {
+  const { canCreate, canEdit, canDelete } = usePermission();
+  const allowCreate = canCreate('management.salary');
+  const allowEdit = canEdit('management.salary');
+  const allowDelete = canDelete('management.salary');
   const [salaryRecords, setSalaryRecords] = useState<SalaryRecordData[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalEarnings, setTotalEarnings] = useState<number>(0);
@@ -370,26 +375,34 @@ export const SalaryManager: React.FC = () => {
     },
   ], [currentPage, pageSize]);
 
-  // Row Actions (Edit, Delete)
+  // Row Actions (permission filtered)
   const actions: RowAction<SalaryRecordData>[] = useMemo(() => [
-    {
-      label: 'Edit',
-      icon: Edit,
-      onClick: (row) => {
-        setActiveRecord(row);
-        setIsFormModalOpen(true);
-      },
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      variant: 'danger',
-      onClick: (row) => {
-        setActiveRecord(row);
-        setIsDeleteModalOpen(true);
-      },
-    },
-  ], []);
+    ...(allowEdit
+      ? [
+          {
+            label: 'Edit',
+            icon: Edit,
+            onClick: (row: SalaryRecordData) => {
+              setActiveRecord(row);
+              setIsFormModalOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(allowDelete
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2,
+            variant: 'danger' as const,
+            onClick: (row: SalaryRecordData) => {
+              setActiveRecord(row);
+              setIsDeleteModalOpen(true);
+            },
+          },
+        ]
+      : []),
+  ], [allowEdit, allowDelete]);
 
   return (
     <div className="space-y-6">
@@ -430,17 +443,19 @@ export const SalaryManager: React.FC = () => {
             Refresh
           </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setActiveRecord(null);
-              setIsFormModalOpen(true);
-            }}
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Process Salary
-          </Button>
+          {allowCreate && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setActiveRecord(null);
+                setIsFormModalOpen(true);
+              }}
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Process Salary
+            </Button>
+          )}
         </div>
       </div>
 
@@ -566,7 +581,7 @@ export const SalaryManager: React.FC = () => {
             </div>
 
             {/* Bulk Delete Trigger */}
-            {selectedIds.length > 0 && (
+            {allowDelete && selectedIds.length > 0 && (
               <Button
                 variant="danger"
                 size="sm"
