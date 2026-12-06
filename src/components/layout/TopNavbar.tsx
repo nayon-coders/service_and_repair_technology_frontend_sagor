@@ -6,16 +6,24 @@ import {
   User as UserIcon, 
   ShieldCheck, 
   ChevronDown,
-  Loader2
+  Loader2,
+  PanelLeftOpen,
+  PanelLeftClose
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { Breadcrumbs } from '../navigation/Breadcrumbs';
 
 interface TopNavbarProps {
   onOpenMobile: () => void;
+  sidebarCollapsed?: boolean;
+  onToggleSidebar?: () => void;
 }
 
-export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
+export const TopNavbar: React.FC<TopNavbarProps> = ({
+  onOpenMobile,
+  sidebarCollapsed = false,
+  onToggleSidebar,
+}) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -58,6 +66,23 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenMobile }) => {
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {/* Desktop Sidebar Expand / Collapse Toggle */}
+        {onToggleSidebar && (
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            className="hidden lg:inline-flex items-center justify-center p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors focus:outline-none cursor-pointer"
+            title={sidebarCollapsed ? 'Open sidebar menu' : 'Collapse sidebar menu'}
+            aria-label={sidebarCollapsed ? 'Open sidebar menu' : 'Collapse sidebar menu'}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="w-5 h-5" />
+            ) : (
+              <PanelLeftClose className="w-5 h-5" />
+            )}
+          </button>
+        )}
 
         {/* Dynamic Breadcrumbs */}
         <Breadcrumbs />

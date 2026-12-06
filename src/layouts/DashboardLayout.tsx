@@ -25,13 +25,16 @@ const DashboardLayoutContent: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-slate-50 flex text-slate-800 font-sans selection:bg-indigo-500 selection:text-white">
-      {/* Branded Ambient Reception Background with Soft Light Overlay */}
+      {/* Branded Ambient Reception Background (Crystal Clear with 0.01px blur) */}
       <div 
         className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none"
         style={{ backgroundImage: `url('/background.jpg')` }}
         aria-hidden="true"
       >
-        <div className="absolute inset-0 bg-slate-100/85 backdrop-blur-[2px]" />
+        <div
+          className="absolute inset-0 bg-white/25"
+          style={{ backdropFilter: 'blur(0.01px)', WebkitBackdropFilter: 'blur(0.01px)' }}
+        />
       </div>
 
       {/* Expandable / Collapsible Sidebar */}
@@ -45,7 +48,11 @@ const DashboardLayoutContent: React.FC = () => {
       {/* Main Content Column */}
       <div className="relative z-10 flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
         {/* Top Navbar */}
-        <TopNavbar onOpenMobile={() => setMobileOpen(true)} />
+        <TopNavbar
+          onOpenMobile={() => setMobileOpen(true)}
+          sidebarCollapsed={collapsed}
+          onToggleSidebar={toggleCollapse}
+        />
 
         {/* Dynamic Main Page Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">

@@ -36,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-white/95 backdrop-blur-md border-r border-slate-200/80 shadow-sm transition-all duration-300 ease-in-out lg:static ${
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-white/95 backdrop-blur-md border-r border-slate-200/80 shadow-sm transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen ${
           /* Mobile slide-in positioning */
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${
@@ -45,11 +45,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }`}
       >
         {/* Sidebar Brand Header */}
-        <div className="flex items-center justify-between h-16 px-4 border-b border-slate-100">
+        <div className={`flex items-center h-16 border-b border-slate-100 ${collapsed ? 'justify-center px-2 gap-1' : 'justify-between px-4'}`}>
           <div className="flex items-center space-x-3 overflow-hidden">
-            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-xs border border-slate-200/80 p-0.5">
+            <button
+              type="button"
+              onClick={collapsed ? onToggleCollapse : undefined}
+              title={collapsed ? 'Expand sidebar menu' : undefined}
+              className={`w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-xs border border-slate-200/80 p-0.5 ${
+                collapsed ? 'cursor-pointer hover:border-indigo-400 transition' : ''
+              }`}
+            >
               <img src="/logo.png" alt="1 Service & Repair Technology" className="w-full h-full object-contain" />
-            </div>
+            </button>
             {!collapsed && (
               <div className="flex flex-col truncate">
                 <span className="text-xs font-bold text-slate-900 tracking-tight leading-tight truncate">
@@ -70,17 +77,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <X className="w-5 h-5" />
           </button>
 
-          {/* Desktop Collapse Toggle */}
-          {!collapsed && (
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-              title="Collapse sidebar"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          )}
+          {/* Desktop Collapse / Expand Toggle right in Header */}
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="hidden lg:flex p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer shrink-0"
+            title={collapsed ? 'Open sidebar menu' : 'Collapse sidebar menu'}
+            aria-label={collapsed ? 'Open sidebar menu' : 'Collapse sidebar menu'}
+          >
+            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
         </div>
 
         {/* Dynamic Navigation Items List */}

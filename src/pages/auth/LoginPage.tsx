@@ -91,8 +91,12 @@ export const LoginPage: React.FC = () => {
       className="relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans selection:bg-indigo-500 selection:text-white bg-slate-950 bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: `url('/background.jpg')` }}
     >
-      {/* Dark Frosted Glass Vignette Overlay */}
-      <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-[3px]" aria-hidden="true" />
+      {/* Subtle Clear Overlay with 0.01px blur so reception photo stays crisp */}
+      <div
+        className="absolute inset-0 bg-slate-950/40"
+        style={{ backdropFilter: 'blur(0.01px)', WebkitBackdropFilter: 'blur(0.01px)' }}
+        aria-hidden="true"
+      />
 
       <div className="relative z-10">
         {/* Brand Header */}

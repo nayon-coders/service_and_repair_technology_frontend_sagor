@@ -45,8 +45,12 @@ export const LandingPage: React.FC = () => {
       className="relative min-h-screen text-slate-100 flex flex-col justify-between p-6 md:p-12 font-sans selection:bg-indigo-500 selection:text-white bg-slate-950 bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: `url('/background.jpg')` }}
     >
-      {/* Dark Frosted Glass Vignette Overlay */}
-      <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-[3px]" aria-hidden="true" />
+      {/* Subtle Clear Overlay with 0.01px blur */}
+      <div
+        className="absolute inset-0 bg-slate-950/45"
+        style={{ backdropFilter: 'blur(0.01px)', WebkitBackdropFilter: 'blur(0.01px)' }}
+        aria-hidden="true"
+      />
 
       <div className="relative z-10 flex flex-col justify-between min-h-[calc(100vh-3rem)] md:min-h-[calc(100vh-6rem)]">
       {/* Top Bar */}
