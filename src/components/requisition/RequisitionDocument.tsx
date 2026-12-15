@@ -86,8 +86,8 @@ export const RequisitionDocument: React.FC<RequisitionDocumentProps> = ({ requis
                 1 service &amp; Repair Technology
               </h1>
               <p className="text-[10px] sm:text-[11px] font-extrabold text-slate-800 tracking-wide uppercase mt-0.5 leading-snug">
-                MEDICAL, CLINICAL, GARMENTS, UNIVERSITY<br/>
-                LAB &amp; DIAGNOSTICS SERVICE CENTRE
+                MEDICAL, CLINICAL, DIAGNOSTIC, INDUSTRIAL,<br/>
+                GARMENTS &amp; UNIVERSITY LAB EQUIPMENT SERVICE CENTRE
               </p>
             </div>
 
@@ -354,7 +354,7 @@ export const RequisitionDocument: React.FC<RequisitionDocumentProps> = ({ requis
 
         {/* Footer Tagline */}
         <div className="pt-8 pb-1 text-center text-[11px] font-semibold text-slate-700 border-t border-slate-300 mt-6 bg-transparent">
-          <p>All kinds of Medical, Hospital, Garments, Industrial &amp; University lab equipment Service Centre.</p>
+          <p>All kinds of Medical, Clinical, Diagnostic, Industrial, Garments &amp; University Lab Equipment Service Centre.</p>
         </div>
 
       </div>
