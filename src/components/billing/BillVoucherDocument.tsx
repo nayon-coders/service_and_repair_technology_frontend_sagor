@@ -223,7 +223,7 @@ export const BillVoucherDocument: React.FC<BillVoucherDocumentProps> = ({ vouche
                   {voucher.problemComplaint || ''}
                 </div>
                 <div className="col-span-2 px-2 py-1.5 font-bold border-r border-slate-400 bg-slate-50/80">
-                  Received Date:
+                  Delivery Date:
                 </div>
                 <div className="col-span-4 px-2 py-1.5 font-semibold text-slate-900">
                   {voucher.receivedDate || ''}

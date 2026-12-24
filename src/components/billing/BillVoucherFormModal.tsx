@@ -594,7 +594,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
               placeholder="e.g. ICU / Lab / Cardio"
             />
             <DatePicker
-              label="Received Date"
+              label="Delivery Date"
               value={receivedDate}
               onChange={(e) => setReceivedDate(e.target.value)}
             />
