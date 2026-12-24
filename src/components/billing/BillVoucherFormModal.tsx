@@ -124,7 +124,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
   const [serviceCharge, setServiceCharge] = useState<number>(0);
   const [discount, setDiscount] = useState<number>(0);
   const [paidAmount, setPaidAmount] = useState<number>(0);
-  const [warrantyTerms, setWarrantyTerms] = useState('1 year Panel Service Warranty');
+  const [warrantyTerms, setWarrantyTerms] = useState('');
   const [paymentStatus, setPaymentStatus] = useState<VoucherPaymentStatus>('DUE');
   const [paymentMethod, setPaymentMethod] = useState<VoucherPaymentMethod>('CASH');
   const [paymentMethodOther, setPaymentMethodOther] = useState('');
@@ -198,7 +198,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
       setServiceCharge(Number(initialData.serviceCharge) || 0);
       setDiscount(Number(initialData.discount) || 0);
       setPaidAmount(Number(initialData.paidAmount) || 0);
-      setWarrantyTerms(initialData.warrantyTerms || '1 year Panel Service Warranty');
+      setWarrantyTerms(initialData.warrantyTerms || '');
       setPaymentStatus(initialData.paymentStatus);
       setPaymentMethod(initialData.paymentMethod);
       setPaymentMethodOther(initialData.paymentMethodOther || '');
@@ -225,7 +225,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
       setServiceCharge(0);
       setDiscount(0);
       setPaidAmount(0);
-      setWarrantyTerms('1 year Panel Service Warranty');
+      setWarrantyTerms('');
       setPaymentStatus('DUE');
       setPaymentMethod('CASH');
       setPaymentMethodOther('');
@@ -392,7 +392,7 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
       discount: Number(discount) || 0,
       paidAmount: Number(paidAmount) || 0,
       amountInWords,
-      warrantyTerms: warrantyTerms.trim() || undefined,
+      warrantyTerms: warrantyTerms.trim(),
       paymentStatus,
       paymentMethod,
       paymentMethodOther: paymentMethod === 'OTHER' ? paymentMethodOther.trim() : undefined,
@@ -887,10 +887,10 @@ export const BillVoucherFormModal: React.FC<BillVoucherFormModalProps> = ({
 
           <div className="mt-3">
             <Input
-              label="Service / Warranty Terms"
+              label="Service / Warranty Terms (Optional)"
               value={warrantyTerms}
               onChange={(e) => setWarrantyTerms(e.target.value)}
-              placeholder="e.g. 1 year Panel Service Warranty"
+              placeholder="e.g. 1 year Panel Service Warranty (ফাঁকা রাখলে প্রিন্টে দেখাবে না)"
             />
           </div>
         </div>

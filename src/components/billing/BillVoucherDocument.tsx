@@ -337,12 +337,12 @@ export const BillVoucherDocument: React.FC<BillVoucherDocumentProps> = ({ vouche
                 {voucher.amountInWords || 'Thirty-Three Thousand Only'}
               </span>
             </p>
-            <p className="text-slate-900">
-              <span className="font-bold">Service / Warranty Terms: </span>
-              <span className="text-slate-800">
-                {voucher.warrantyTerms || '1 year Panel Service Warranty'}
-              </span>
-            </p>
+            {voucher.warrantyTerms?.trim() && (
+              <p className="text-slate-900">
+                <span className="font-bold">Service / Warranty Terms: </span>
+                <span className="text-slate-800">{voucher.warrantyTerms}</span>
+              </p>
+            )}
           </div>
 
           {/* Payment Status & Payment Method Checkboxes */}
